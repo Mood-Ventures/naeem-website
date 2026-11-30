@@ -28,7 +28,7 @@ File naming convention: `logo-[client-slug].svg` (e.g. `logo-northwestern-medici
 
 ## Already real, no action needed
 
-- Hero positioning line, full 300+ word bio (all 8 required SEO phrases verified present verbatim), bio photo (your AFL stage photo), 6 FAQ answers, Person/Service/FAQPage/VideoObject schema, canonical/OG/Twitter tags, sitemap.xml, and the stat bar (1,000+ talks / 50,000+ people / 5 years).
+- Hero positioning line, full 300+ word bio (all 8 required SEO phrases verified present verbatim), bio photo (your AFL stage photo), 6 FAQ answers, Person/Service/FAQPage/VideoObject schema, canonical/OG/Twitter tags, sitemap.xml, and the stat bar (over 1,000 workshops / more than 50,000 lives / 5 years).
 
 ## Verification already completed
 
