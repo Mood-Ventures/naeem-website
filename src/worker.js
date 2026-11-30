@@ -498,6 +498,14 @@ async function renderBlog(env) {
 // JSON-LD) rather than in D1. Listed above the D1 posts on /blog.
 const STATIC_POSTS = [
   {
+    href: '/executive-performance-coach',
+    title: 'Executive Performance Coach',
+    date: '2026-12-02',
+    excerpt: 'An executive performance coach helps senior leaders with judgment, state, questions, beliefs and presence.',
+    thumb: 'https://naeemmood.com/assets/img/og-executive-performance-coach.png',
+    alt: 'Executive Performance Coach',
+  },
+  {
     href: '/nervous-system-regulation',
     title: 'Nervous System Regulation: How High Performers Stay Clear Under Pressure',
     date: '2026-11-23',
