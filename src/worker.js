@@ -500,7 +500,7 @@ const STATIC_POSTS = [
   {
     href: '/executive-performance-coach',
     title: 'Executive Performance Coach',
-    date: '2026-12-02',
+    date: '2026-11-30',
     excerpt: 'An executive performance coach helps senior leaders with judgment, state, questions, beliefs and presence.',
     thumb: 'https://naeemmood.com/assets/img/og-executive-performance-coach.png',
     alt: 'Executive Performance Coach',
