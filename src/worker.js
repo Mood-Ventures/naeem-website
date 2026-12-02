@@ -883,6 +883,20 @@ function escapeHtml(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// Standard GA4 gtag. Shared by every HTML page this worker renders
+// (blog index, posts, missing-post page, admin form, podcast).
+const GA4_MEASUREMENT_ID = 'G-ZLJCB9Z5XL';
+const GA4_HEAD_SNIPPET = `<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', '${GA4_MEASUREMENT_ID}');
+</script>
+`;
+
 function pageShell(inner, title, description, options = {}) {
   const pageTitle = title === 'The Blog' ? 'Naeem Mahmood | Peak Performance for High Achievers' : `${escapeHtml(title)} | Naeem Mahmood`;
   const heroTitle = title || 'The Blog';
@@ -890,7 +904,7 @@ function pageShell(inner, title, description, options = {}) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Meta Pixel Code -->
+${GA4_HEAD_SNIPPET}<!-- Meta Pixel Code -->
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '1361900318899592'); fbq('track', 'PageView');</script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1361900318899592&ev=PageView&noscript=1"/></noscript>
 <!-- End Meta Pixel Code -->
@@ -1041,7 +1055,7 @@ const INTERVIEW_OVERRIDES = {
 
 // The page shell is cached separately from the feeds. Bump this when the
 // shell or the episode filter changes, or a deploy keeps serving the previous HTML.
-const PODCAST_PAGE_CACHE_KEY = '/podcast?shell=interviews&v=rudy-pilot1';
+const PODCAST_PAGE_CACHE_KEY = '/podcast?shell=interviews&v=ga4';
 
 async function renderPodcast(request) {
   const cache = podcastCache();
@@ -1671,7 +1685,7 @@ function podcastPage(episodes) {
   const body = `<!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Meta Pixel Code -->
+${GA4_HEAD_SNIPPET}<!-- Meta Pixel Code -->
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '1361900318899592'); fbq('track', 'PageView');</script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1361900318899592&ev=PageView&noscript=1"/></noscript>
 <!-- End Meta Pixel Code -->
