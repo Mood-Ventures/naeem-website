@@ -498,6 +498,14 @@ async function renderBlog(env) {
 // JSON-LD) rather than in D1. Listed above the D1 posts on /blog.
 const STATIC_POSTS = [
   {
+    href: '/belief-systems',
+    title: 'Belief Systems: The Story Behind Your Results',
+    date: '2026-12-07',
+    excerpt: 'Belief systems quietly shape what you go for and what you avoid. Here is how to question a limiting belief like a lawyer, and a one-week experiment to test a better one.',
+    thumb: 'https://naeemmood.com/assets/img/og-belief-systems.png',
+    alt: 'Belief Systems: The Story Behind Your Results',
+  },
+  {
     href: '/executive-performance-coach',
     title: 'Executive Performance Coach',
     date: '2026-11-30',
