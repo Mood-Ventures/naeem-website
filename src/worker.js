@@ -951,6 +951,7 @@ ${options.canonical && /^https?:\/\//i.test(options.canonical) ? `<link rel="can
     <div class="site-footer__grid">
       <span class="site-footer__copyright">&copy; 2026 Peak Humans</span>
       <div class="site-footer__links">
+        <a href="/gift">Free Gift</a>
         <a href="/peakhuman/">Peak Human Protocol</a>
         <a href="/podcast">Podcast</a>
         <a href="/media">Media</a>
@@ -1787,6 +1788,7 @@ function podcastPage(episodes) {
     <div class="site-footer__grid">
       <span class="site-footer__copyright">&copy; 2026 Peak Humans</span>
       <div class="site-footer__links">
+        <a href="/gift">Free Gift</a>
         <a href="/peakhuman/">Peak Human Protocol</a>
         <a href="/podcast">Podcast</a>
         <a href="/media">Media</a>
