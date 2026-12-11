@@ -498,6 +498,22 @@ async function renderBlog(env) {
 // JSON-LD) rather than in D1. Listed above the D1 posts on /blog.
 const STATIC_POSTS = [
   {
+    href: '/belief-systems',
+    title: 'Belief Systems: The Story Behind Your Results',
+    date: '2026-12-07',
+    excerpt: 'Belief systems quietly shape what you go for and what you avoid. Here is how to question a limiting belief like a lawyer, and a one-week experiment to test a better one.',
+    thumb: 'https://naeemmood.com/assets/img/og-belief-systems.png',
+    alt: 'Belief Systems: The Story Behind Your Results',
+  },
+  {
+    href: '/executive-performance-coach',
+    title: 'Executive Performance Coach',
+    date: '2026-11-30',
+    excerpt: 'An executive performance coach helps senior leaders with judgment, state, questions, beliefs and presence.',
+    thumb: 'https://naeemmood.com/assets/img/og-executive-performance-coach.png',
+    alt: 'Executive Performance Coach',
+  },
+  {
     href: '/nervous-system-regulation',
     title: 'Nervous System Regulation: How High Performers Stay Clear Under Pressure',
     date: '2026-11-23',
@@ -875,6 +891,20 @@ function escapeHtml(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+// Standard GA4 gtag. Shared by every HTML page this worker renders
+// (blog index, posts, missing-post page, admin form, podcast).
+const GA4_MEASUREMENT_ID = 'G-ZLJCB9Z5XL';
+const GA4_HEAD_SNIPPET = `<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', '${GA4_MEASUREMENT_ID}');
+</script>
+`;
+
 function pageShell(inner, title, description, options = {}) {
   const pageTitle = title === 'The Blog' ? 'Naeem Mahmood | Peak Performance for High Achievers' : `${escapeHtml(title)} | Naeem Mahmood`;
   const heroTitle = title || 'The Blog';
@@ -882,7 +912,7 @@ function pageShell(inner, title, description, options = {}) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Meta Pixel Code -->
+${GA4_HEAD_SNIPPET}<!-- Meta Pixel Code -->
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '1361900318899592'); fbq('track', 'PageView');</script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1361900318899592&ev=PageView&noscript=1"/></noscript>
 <!-- End Meta Pixel Code -->
@@ -1034,7 +1064,7 @@ const INTERVIEW_OVERRIDES = {
 
 // The page shell is cached separately from the feeds. Bump this when the
 // shell or the episode filter changes, or a deploy keeps serving the previous HTML.
-const PODCAST_PAGE_CACHE_KEY = '/podcast?shell=interviews&v=rudy-pilot1';
+const PODCAST_PAGE_CACHE_KEY = '/podcast?shell=interviews&v=ga4';
 
 async function renderPodcast(request) {
   const cache = podcastCache();
@@ -1664,7 +1694,7 @@ function podcastPage(episodes) {
   const body = `<!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Meta Pixel Code -->
+${GA4_HEAD_SNIPPET}<!-- Meta Pixel Code -->
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js'); fbq('init', '1361900318899592'); fbq('track', 'PageView');</script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1361900318899592&ev=PageView&noscript=1"/></noscript>
 <!-- End Meta Pixel Code -->

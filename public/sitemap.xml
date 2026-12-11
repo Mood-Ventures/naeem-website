@@ -41,6 +41,16 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://naeemmood.com/belief-systems</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://naeemmood.com/executive-performance-coach</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://naeemmood.com/nervous-system-regulation</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
