@@ -498,6 +498,14 @@ async function renderBlog(env) {
 // JSON-LD) rather than in D1. Listed above the D1 posts on /blog.
 const STATIC_POSTS = [
   {
+    href: '/how-to-build-rapport',
+    title: 'How to Build Rapport (And Why It Is the Start of Influence)',
+    date: '2026-12-15',
+    excerpt: 'Learn how to build rapport with almost anyone. Five simple steps from a former Tony Robbins speaker to earn trust and influence people.',
+    thumb: 'https://naeemmood.com/assets/img/og-how-to-build-rapport.png',
+    alt: 'How to Build Rapport (And Why It Is the Start of Influence)',
+  },
+  {
     href: '/belief-systems',
     title: 'Belief Systems: The Story Behind Your Results',
     date: '2026-12-07',
