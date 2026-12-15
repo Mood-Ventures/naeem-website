@@ -41,6 +41,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://naeemmood.com/how-to-build-rapport</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://naeemmood.com/belief-systems</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
