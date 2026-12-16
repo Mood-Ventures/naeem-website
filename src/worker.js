@@ -630,7 +630,7 @@ const STATIC_POSTS = [
     title: 'What Are You Leaving On The Table? with Kristen Holmes',
     date: '2023-08-24',
     excerpt: 'Kristen Holmes, VP of Performance Science at WHOOP, on training, recovery, and sleep.',
-    thumb: 'https://naeemmood.com/assets/img/og-naeem-mahmood.jpg',
+    thumb: 'https://naeemmood.com/assets/img/episodes/kristen-holmes-what-are-you-leaving-on-the-table.jpg',
     alt: 'Peak Humans episode with Kristen Holmes of WHOOP',
   },
   {
@@ -638,7 +638,7 @@ const STATIC_POSTS = [
     title: 'Purposeful Performance with Bennie Fowler',
     date: '2021-04-28',
     excerpt: 'Bennie Fowler, NFL veteran and Super Bowl champion, on purposeful performance, goals, habits, and mindset.',
-    thumb: 'https://naeemmood.com/assets/img/og-naeem-mahmood.jpg',
+    thumb: 'https://naeemmood.com/assets/img/episodes/bennie-fowler-purposeful-performance.jpg',
     alt: 'Peak Humans episode with Bennie Fowler',
   },
 ];

@@ -2679,7 +2679,6 @@ section { padding: 5rem 0; }
 }
 .episode-byline a:hover { color: var(--color-accent); }
 .episode-top .post-body > h2:first-child { margin-top: 0.15rem; }
-.apple-embed { margin: 0.35rem 0 1.5rem; max-width: 660px; }
 .episode-audio {
   display: flex;
   align-items: center;
@@ -2779,16 +2778,6 @@ section { padding: 5rem 0; }
     max-width: 148px;
   }
 }
-.post-body .apple-embed iframe {
-  display: block;
-  width: 100%;
-  max-width: 660px;
-  height: 175px;
-  margin: 0;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-}
 .post-body .video-embed.episode-youtube {
   margin: 0.25rem 0 1rem;
   max-width: 100%;
@@ -2804,7 +2793,6 @@ section { padding: 5rem 0; }
   border-radius: 0;
 }
 .guest-card { padding: 0 0 1.15rem; overflow: hidden; }
-.guest-card--plain { padding-top: 1.35rem; }
 .guest-card__photo-link { display: block; }
 .guest-card__photo {
   width: 100%;
