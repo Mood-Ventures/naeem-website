@@ -1681,6 +1681,11 @@ section { padding: 5rem 0; }
 }
 .home-more:hover { text-decoration: underline; }
 #coaching { scroll-margin-top: 5.5rem; }
+#sales-kickoff-speaker { scroll-margin-top: 7.5rem; }
+
+main a:not(.btn):not(.home-more):not(.post-card__link):not(.video-embed):not(.episode-card__art) {
+  color: var(--color-accent);
+}
 
 .home-about__grid {
   display: grid;
