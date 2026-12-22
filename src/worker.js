@@ -539,11 +539,11 @@ const STATIC_POSTS = [
   },
   {
     href: '/what-a-high-performance-coach-works-on',
-    title: 'What a High Performance Coach Actually Works On (And Why It Starts in the Nervous System)',
+    title: 'High Performance Coach: What the Work Looks Like',
     date: '2026-11-16',
     excerpt: 'A high performance coach helps leaders perform under pressure. Here is what that work looks like: state, language, questions and the beliefs underneath.',
     thumb: 'https://naeemmood.com/assets/img/og-what-a-high-performance-coach-works-on.png',
-    alt: 'What a High Performance Coach Actually Works On (And Why It Starts in the Nervous System)',
+    alt: 'High Performance Coach: What the Work Looks Like',
   },
   {
     href: '/train-your-mind-like-your-body',
