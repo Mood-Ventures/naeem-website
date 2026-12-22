@@ -498,6 +498,14 @@ async function renderBlog(env) {
 // JSON-LD) rather than in D1. Listed above the D1 posts on /blog.
 const STATIC_POSTS = [
   {
+    href: '/mental-rehearsal',
+    title: 'Mental Rehearsal: How Top Performers Practice Before It Counts',
+    date: '2026-12-22',
+    excerpt: 'Mental rehearsal helps you walk into big moments ready. A simple 3 minute method from a former Tony Robbins speaker, with five steps.',
+    thumb: 'https://naeemmood.com/assets/img/og-mental-rehearsal.png',
+    alt: 'Mental Rehearsal: How Top Performers Practice Before It Counts',
+  },
+  {
     href: '/how-to-build-rapport',
     title: 'How to Build Rapport (And Why It Is the Start of Influence)',
     date: '2026-12-15',
