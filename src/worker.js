@@ -498,6 +498,14 @@ async function renderBlog(env) {
 // JSON-LD) rather than in D1. Listed above the D1 posts on /blog.
 const STATIC_POSTS = [
   {
+    href: '/questions-to-ask-yourself',
+    title: 'Questions to Ask Yourself Before a New Year',
+    date: '2026-12-28',
+    excerpt: 'Five practical questions founders and high performers can use to audit the year, sharpen focus, and build a stronger plan for the next 12 months.',
+    thumb: 'https://naeemmood.com/assets/img/og-questions-to-ask-yourself.png',
+    alt: 'Questions to Ask Yourself Before a New Year',
+  },
+  {
     href: '/mental-rehearsal',
     title: 'Mental Rehearsal: How Top Performers Practice Before It Counts',
     date: '2026-12-22',
