@@ -10,6 +10,7 @@ const TAG_NAME = 'Peak Humans Daily Protocol';
 const SEQUENCE_NAME = 'Peak Humans Daily Protocol';
 const WELCOME_SUBJECT = 'Your Peak Humans Daily Protocol';
 const PDF_PATH = '/gifts/peak-humans-daily-protocol.pdf';
+const UNDERSTANDING_WOMEN_PDF = '/assets/gifts/understanding-women-peak-humans.pdf';
 const PDF_URL = 'https://naeemmood.com' + PDF_PATH;
 const POPUP_SCRIPT = '<script src="/assets/js/gift-popup.js" defer></script>';
 const SEND_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -69,23 +70,45 @@ export async function handleSubscribe(request, env) {
     return json({ error: 'Signup is temporarily unavailable.' }, 503);
   }
 
+  const understandingWomen = isUnderstandingWomenGift(payload.gift, source);
+
   try {
-    const signupSource = source === '/gift' || source === '/gift.html' ? 'gift' : 'blog';
-    await subscribeToBeehiiv(env, {
-      email,
-      firstName,
-      source,
-      campaign: signupSource === 'gift' ? 'gift' : 'blog',
-      tags: ['daily protocol', `source ${signupSource}`],
-      customFields: [{ name: 'Signup Source', value: signupSource }],
-    });
+    if (understandingWomen) {
+      await subscribeToBeehiiv(env, {
+        email,
+        firstName,
+        source,
+        campaign: 'understanding-women',
+        tags: ['understanding women', 'source understanding women'],
+        customFields: [{ name: 'Signup Source', value: 'understanding women' }],
+      });
+    } else {
+      const signupSource = source === '/gift' || source === '/gift.html' ? 'gift' : 'blog';
+      await subscribeToBeehiiv(env, {
+        email,
+        firstName,
+        source,
+        campaign: signupSource === 'gift' ? 'gift' : 'blog',
+        tags: ['daily protocol', `source ${signupSource}`],
+        customFields: [{ name: 'Signup Source', value: signupSource }],
+      });
+    }
   } catch (err) {
     console.error('Beehiiv subscribe failed', err);
     return json({ error: 'We could not finish your signup. Please try again.' }, 502);
   }
 
   const origin = new URL(request.url).origin;
-  return json({ ok: true, downloadUrl: origin + PDF_PATH });
+  const pdf = understandingWomen ? UNDERSTANDING_WOMEN_PDF : PDF_PATH;
+  return json({ ok: true, downloadUrl: origin + pdf });
+}
+
+function isUnderstandingWomenGift(gift, source) {
+  const requested = String(gift || '').trim().toLowerCase();
+  const path = String(source || '').replace(/\/+$/, '');
+  return requested === 'understanding-women'
+    || path === '/understanding-women'
+    || path === '/understanding-women.html';
 }
 
 export function injectGiftPopup(response) {
@@ -111,6 +134,7 @@ async function readPayload(request) {
       email: form.get('email'),
       first_name: form.get('first_name'),
       source: form.get('source'),
+      gift: form.get('gift'),
     };
   }
   const text = await request.text();

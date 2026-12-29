@@ -7,6 +7,7 @@
   if (location.pathname.indexOf('/admin') === 0) return;
   var startPath = location.pathname.replace(/\/+$/, '') || '/';
   if (startPath === '/start' || startPath === '/start.html') return;
+  if (startPath === '/understanding-women' || startPath === '/understanding-women.html') return;
 
   var SUB_KEY = 'ph-daily-protocol-subscribed';
   var DISMISS_KEY = 'ph-daily-protocol-dismissed';
