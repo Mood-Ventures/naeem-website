@@ -36,9 +36,11 @@ body.page-understanding-women{background:#000;color:#fff}
 .page-understanding-women h1,
 .page-understanding-women h2{color:#fff;font-family:'Playfair Display',Georgia,serif}
 .page-understanding-women .hero{padding:2.5rem 0 3rem}
-.uw-layout{display:grid;grid-template-columns:minmax(220px,340px) minmax(0,1fr);gap:2.5rem;align-items:start;max-width:980px;margin:0 auto;text-align:left}
-.uw-cover{margin:0}
-.uw-cover img{width:100%;height:auto;border:1px solid #2a2a2a;background:#000}
+.uw-layout{display:grid;grid-template-columns:minmax(240px,380px) minmax(0,1fr);gap:2.5rem;align-items:start;max-width:980px;margin:0 auto;text-align:left}
+.uw-portrait{margin:0}
+.uw-portrait img{display:block;width:100%;height:auto;object-fit:contain;object-position:center 25%;background:#000}
+.uw-guide{padding:0 0 3rem;text-align:center}
+.uw-guide img{width:min(220px,70%);height:auto;margin:0 auto;border:1px solid #2a2a2a;background:#000}
 .uw-copy .hero__subtitle{color:#fff;text-align:left;margin-bottom:1rem}
 .uw-copy p{color:#fff}
 .uw-inside{margin:1.25rem 0 0;padding:0;list-style:none}
@@ -55,7 +57,8 @@ body.page-understanding-women{background:#000;color:#fff}
 .page-understanding-women .site-footer{background:#000;border-top:1px solid #2a2a2a}
 @media (max-width:760px){
   .uw-layout{grid-template-columns:1fr;gap:1.5rem}
-  .uw-cover{max-width:280px;margin:0 auto}
+  .uw-portrait{max-width:360px;margin:0 auto;width:100%}
+  .uw-portrait img{width:100%;height:auto;object-fit:contain;object-position:center 25%}
   .page-understanding-women .hero{padding:1.5rem 0 2.5rem}
 }
 </style>
@@ -73,8 +76,8 @@ body.page-understanding-women{background:#000;color:#fff}
   <section class="hero">
     <div class="container">
       <div class="uw-layout reveal">
-        <figure class="uw-cover">
-          <img src="/assets/img/understanding-women-cover.png" width="1275" height="1650" alt="Understanding Women: A Peak Humans Framework">
+        <figure class="uw-portrait">
+          <img src="/assets/img/naeem-josefina.jpg" width="1125" height="1500" alt="Naeem Mahmood and his wife Josefina" loading="eager">
         </figure>
         <div class="uw-copy">
           <p class="eyebrow">FREE GIFT | A PEAK HUMANS FRAMEWORK</p>
@@ -106,6 +109,12 @@ body.page-understanding-women{background:#000;color:#fff}
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="uw-guide">
+    <div class="container">
+      <img src="/assets/img/understanding-women-cover.png" width="1275" height="1650" alt="Understanding Women: A Peak Humans Framework" loading="lazy">
     </div>
   </section>
 
