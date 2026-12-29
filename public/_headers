@@ -4,6 +4,11 @@
   Content-Disposition: inline
   X-Content-Type-Options: nosniff
 
+/assets/gifts/understanding-women-peak-humans.pdf
+  Content-Type: application/pdf
+  Content-Disposition: inline
+  X-Content-Type-Options: nosniff
+
 # Hidden contact card. Keep it out of search results.
 /connect
   X-Robots-Tag: noindex, nofollow
