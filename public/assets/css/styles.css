@@ -1758,14 +1758,22 @@ main a:not(.btn):not(.home-more):not(.post-card__link):not(.video-embed):not(.ep
 
 /* Homepage speaker short + speaking quotes */
 .home-proof h2 { text-align: center; }
+.home-proof .eyebrow { color: #ffffff; }
+.home-proof .video-embed__play {
+  color: #ffffff;
+  border-color: #ffffff;
+  background: #0a0a0a;
+}
 .home-proof__grid {
   display: grid;
   gap: 1.75rem;
   align-items: start;
+  max-width: 1000px;
+  margin: 0 auto;
 }
 .home-proof__reel {
-  width: min(100%, 280px);
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
 }
 .video-embed--short {
   aspect-ratio: 9 / 16;
@@ -1779,6 +1787,11 @@ main a:not(.btn):not(.home-more):not(.post-card__link):not(.video-embed):not(.ep
 .home-proof__quotes {
   display: grid;
   gap: 1.25rem;
+  width: 100%;
+}
+.home-proof .testimonial-card {
+  max-width: 520px;
+  width: 100%;
 }
 .home-proof .testimonial-card__video--quote {
   aspect-ratio: auto;
@@ -1793,11 +1806,13 @@ main a:not(.btn):not(.home-more):not(.post-card__link):not(.video-embed):not(.ep
 }
 @media (min-width: 900px) {
   .home-proof__grid {
-    grid-template-columns: 280px 1fr;
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 42%) minmax(0, 520px);
+    justify-content: center;
+    gap: 1.75rem;
     align-items: center;
   }
-  .home-proof__reel { width: 280px; margin: 0; }
+  .home-proof__reel { width: 100%; margin: 0; }
+  .home-proof__quotes { max-width: 520px; }
 }
 
 /* Blog ending: topic CTA first, quieter Daily Protocol signup second */
