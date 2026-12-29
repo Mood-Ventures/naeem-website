@@ -11,6 +11,7 @@ const SEQUENCE_NAME = 'Peak Humans Daily Protocol';
 const WELCOME_SUBJECT = 'Your Peak Humans Daily Protocol';
 const PDF_PATH = '/gifts/peak-humans-daily-protocol.pdf';
 const UNDERSTANDING_WOMEN_PDF = '/assets/gifts/understanding-women-peak-humans.pdf';
+const THINKING_TOOLS_PDF = '/assets/gifts/7-thinking-tools-peak-humans.pdf';
 const PDF_URL = 'https://naeemmood.com' + PDF_PATH;
 const POPUP_SCRIPT = '<script src="/assets/js/gift-popup.js" defer></script>';
 const SEND_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -70,10 +71,20 @@ export async function handleSubscribe(request, env) {
     return json({ error: 'Signup is temporarily unavailable.' }, 503);
   }
 
-  const understandingWomen = isUnderstandingWomenGift(payload.gift, source);
+  const thinkingTools = isThinkingToolsGift(payload.gift, source);
+  const understandingWomen = !thinkingTools && isUnderstandingWomenGift(payload.gift, source);
 
   try {
-    if (understandingWomen) {
+    if (thinkingTools) {
+      await subscribeToBeehiiv(env, {
+        email,
+        firstName,
+        source,
+        campaign: 'thinking-tools',
+        tags: ['thinking tools', 'source thinking tools'],
+        customFields: [{ name: 'Signup Source', value: 'thinking tools' }],
+      });
+    } else if (understandingWomen) {
       await subscribeToBeehiiv(env, {
         email,
         firstName,
@@ -99,8 +110,16 @@ export async function handleSubscribe(request, env) {
   }
 
   const origin = new URL(request.url).origin;
-  const pdf = understandingWomen ? UNDERSTANDING_WOMEN_PDF : PDF_PATH;
+  const pdf = thinkingTools ? THINKING_TOOLS_PDF : understandingWomen ? UNDERSTANDING_WOMEN_PDF : PDF_PATH;
   return json({ ok: true, downloadUrl: origin + pdf });
+}
+
+function isThinkingToolsGift(gift, source) {
+  const requested = String(gift || '').trim().toLowerCase();
+  const path = String(source || '').replace(/\/+$/, '');
+  return requested === 'thinking-tools'
+    || path === '/thinking-tools'
+    || path === '/thinking-tools.html';
 }
 
 function isUnderstandingWomenGift(gift, source) {

@@ -8,6 +8,7 @@
   var startPath = location.pathname.replace(/\/+$/, '') || '/';
   if (startPath === '/start' || startPath === '/start.html') return;
   if (startPath === '/understanding-women' || startPath === '/understanding-women.html') return;
+  if (startPath === '/thinking-tools' || startPath === '/thinking-tools.html') return;
 
   var SUB_KEY = 'ph-daily-protocol-subscribed';
   var DISMISS_KEY = 'ph-daily-protocol-dismissed';
