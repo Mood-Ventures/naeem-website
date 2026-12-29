@@ -50,6 +50,40 @@ const RETIRED_TO_HOME = [
 const DUPLICATE_NATIVE_BLOG_SLUG = 'problem-frame-vs-outcome-frame';
 const DUPLICATE_KEPT_BLOG_PATH = '/blog/problem-frame-vs-outcome-frame-cc8';
 
+// Newsletter copies of native articles, plus time-sensitive promos.
+// Pages stay live. The index lists the article once, and these slugs stay off /blog.
+const BLOG_INDEX_HIDDEN_SLUGS = new Set([
+  DUPLICATE_NATIVE_BLOG_SLUG,
+  'two-spots-open',
+  'train-your-mind-like-your-body',
+  'what-a-great-sales-trainer-teaches',
+]);
+const BLOG_ARTICLE_CANONICALS = {
+  'train-your-mind-like-your-body': 'https://naeemmood.com/train-your-mind-like-your-body',
+  'what-a-great-sales-trainer-teaches': 'https://naeemmood.com/sales-trainer-influence',
+};
+
+// Guest episodes imported from the newsletter. Keep them with the other podcast posts.
+const NEWSLETTER_PODCAST_SLUGS = new Set([
+  'the-psychologist-wall-street-calls',
+  'win-in-business-and-at-home-with',
+]);
+
+// Index cards only. Post pages keep their original images.
+const BLOG_CARD_COVERS = {
+  'the-psychologist-wall-street-calls': '/assets/img/blog/covers/dave-popple.jpg',
+  'win-in-business-and-at-home-with': '/assets/img/blog/covers/kevin-rice.jpg',
+  'what-im-letting-my-brain-delete': '/assets/img/blog/covers/what-im-letting-my-brain-delete.jpg',
+  'what-are-you-buying': '/assets/img/blog/covers/what-are-you-buying.jpg',
+  'problem-frame-vs-outcome-frame-cc8': '/assets/img/blog/covers/problem-frame-vs-outcome-frame.jpg',
+  'three-ways-i-like-to-start-the-day': '/assets/img/blog/covers/three-ways-i-like-to-start-the-day.jpg',
+  'watching-the-simulation': '/assets/img/blog/covers/watching-the-simulation.jpg',
+  'what-burning-man-gave-me': '/assets/img/blog/covers/what-burning-man-gave-me.jpg',
+  'how-i-prepped-for-the-best-weekend': '/assets/img/blog/covers/how-i-prepped-for-the-best-weekend.jpg',
+  'build-a-big-fire': '/assets/img/blog/covers/build-a-big-fire.jpg',
+  'the-fulfillment-gap': '/assets/img/blog/covers/the-fulfillment-gap.jpg',
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -481,14 +515,45 @@ async function renderBlog(env) {
   }
 
   const { results } = await env.BLOG_DB
-    .prepare('SELECT slug, title, body_html, published_at FROM posts WHERE slug != ? ORDER BY published_at DESC LIMIT 50')
-    .bind(DUPLICATE_NATIVE_BLOG_SLUG)
+    .prepare('SELECT slug, title, body_html, published_at FROM posts ORDER BY published_at DESC')
     .all();
 
-  const posts = results || [];
-  const cards = [...STATIC_POSTS.map(staticPostCard), ...posts.map(nativePostCard)];
-  const body = cards.length
-    ? `<div class="blog-list">${cards.join('\n')}</div>`
+  const articles = STATIC_POSTS
+    .filter((post) => !isPodcastStaticPost(post))
+    .slice()
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const visible = (results || []).filter((post) => !BLOG_INDEX_HIDDEN_SLUGS.has(post.slug));
+  const staticPodcastTitles = new Set(
+    STATIC_POSTS.filter((post) => isPodcastStaticPost(post)).map((post) => normalizeBlogTitle(post.title))
+  );
+  const newsletterPodcasts = visible.filter((post) =>
+    isNewsletterPodcastEpisode(post) && !staticPodcastTitles.has(normalizeBlogTitle(post.title))
+  );
+  const podcastCards = [
+    ...STATIC_POSTS.filter((post) => isPodcastStaticPost(post)).map((post) => ({
+      date: post.date,
+      html: staticPostCard(post),
+    })),
+    ...newsletterPodcasts.map((post) => ({
+      date: String(post.published_at || '').slice(0, 10),
+      html: nativePostCard(post),
+    })),
+  ]
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .map((item) => item.html);
+  const newsletters = visible
+    .filter((post) => !isNewsletterPodcastEpisode(post))
+    .slice()
+    .sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)));
+
+  const sections = [
+    blogSection('articles', 'Articles', articles.map(staticPostCard)),
+    blogSection('podcasts', 'Podcast episodes', podcastCards),
+    blogSection('newsletter', 'Newsletter', newsletters.map(nativePostCard)),
+  ].filter(Boolean);
+
+  const body = sections.length
+    ? `${blogFiltersHtml()}\n${sections.join('\n')}\n${blogFilterScript()}`
     : `<p class="blog-empty">New essays are on the way. In the meantime, <a href="https://nmood.substack.com" target="_blank" rel="noopener">visit the Peak Humans Substack</a>.</p>`;
 
   return new Response(pageShell(body, 'The Blog', 'Essays on the work underneath the work.'), {
@@ -661,6 +726,66 @@ const STATIC_POSTS = [
   },
 ];
 
+function isPodcastStaticPost(post) {
+  return String(post.thumb || '').includes('/episodes/');
+}
+
+function normalizeBlogTitle(title) {
+  return String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function isNewsletterPodcastEpisode(post) {
+  const slug = String(post && post.slug || '');
+  if (NEWSLETTER_PODCAST_SLUGS.has(slug)) return true;
+  const title = String(post && post.title || '');
+  const html = String(post && post.body_html || '');
+  const hay = `${title}\n${html}`;
+  if (/podcasts\.apple\.com\/[^"'<\s]*id1523759669/i.test(hay)) return true;
+  if (/\bI sat down with\b/i.test(hay)) return true;
+  if (/\bPeak Humans podcast\b/i.test(hay) && /\bwith\s+[A-Z]/.test(title)) return true;
+  return false;
+}
+
+function blogFiltersHtml() {
+  const filters = [
+    ['all', 'All'],
+    ['articles', 'Articles'],
+    ['podcasts', 'Podcast episodes'],
+    ['newsletter', 'Newsletter'],
+  ];
+  return `<nav class="blog-filters" aria-label="Blog sections">${filters.map(([id, label], index) =>
+    `<button type="button" data-blog-filter="${id}" aria-pressed="${index === 0 ? 'true' : 'false'}">${label}</button>`
+  ).join('')}</nav>`;
+}
+
+function blogSection(id, title, cards) {
+  if (!cards.length) return '';
+  return `<section class="blog-section" data-blog-section="${id}">
+    <h2>${title}</h2>
+    <div class="blog-list">${cards.join('\n')}</div>
+  </section>`;
+}
+
+function blogFilterScript() {
+  return `<script>
+(function () {
+  var nav = document.querySelector('.blog-filters');
+  if (!nav) return;
+  nav.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-blog-filter]');
+    if (!button) return;
+    var filter = button.getAttribute('data-blog-filter');
+    nav.querySelectorAll('[data-blog-filter]').forEach(function (item) {
+      item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-blog-section]').forEach(function (section) {
+      section.hidden = filter !== 'all' && section.getAttribute('data-blog-section') !== filter;
+    });
+  });
+})();
+</script>`;
+}
+
 function staticPostCard(post) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? formatDate(post.date + ' 12:00:00') : '';
   return `<article class="post-card">
@@ -677,8 +802,9 @@ function staticPostCard(post) {
 function nativePostCard(post) {
   const html = normalizePostHtml(post.body_html || '');
   const imgMatch = html.match(/<img\b[^>]*\ssrc="([^"]+)"/i);
-  const thumb = imgMatch
-    ? `<div class="post-card__thumb"><img src="${escapeHtml(decodeEntities(imgMatch[1]))}" alt="" loading="lazy"></div>`
+  const cover = BLOG_CARD_COVERS[post.slug] || (imgMatch ? decodeEntities(imgMatch[1]) : '');
+  const thumb = cover
+    ? `<div class="post-card__thumb"><img src="${escapeHtml(cover)}" alt="" loading="lazy"></div>`
     : '';
   const plain = decodeEntities(
     html.replace(/<figure\b[^>]*>[\s\S]*?<\/figure>/gi, ' ').replace(/<[^>]+>/g, ' ')
@@ -722,7 +848,8 @@ async function renderPost(env, slug) {
       <a class="post-back" href="/blog">&larr; Back to the blog</a>
     </article>
   `;
-  return new Response(pageShell(body, post.title, '', { canonical: post.source_url || '' }), {
+  const canonical = BLOG_ARTICLE_CANONICALS[slug] || post.source_url || '';
+  return new Response(pageShell(body, post.title, '', { canonical }), {
     headers: { 'content-type': 'text/html; charset=utf-8' },
   });
 }
@@ -1078,17 +1205,10 @@ function stripMastermindCtas(html) {
 
 function postEndHtml(cta) {
   const speaking = cta === 'speaking';
-  const lead = speaking
-    ? 'If you want this for your sales team or your next event, bring Naeem in to speak.'
-    : 'If you want this work with a coach, start with a discovery call for founders and CEOs.';
-  const href = speaking ? '/speaking' : 'https://tidycal.com/peakhumans/peakhuman-protocol-30';
-  const label = speaking ? 'Book Naeem to Speak' : 'Book a Discovery Call';
-  const rel = speaking ? 'noopener' : 'noopener noreferrer';
+  const line = speaking
+    ? 'Planning an event? <a href="/speaking" target="_blank" rel="noopener">Book Naeem to speak.</a>'
+    : 'Want help applying this? <a href="https://tidycal.com/peakhumans/peakhuman-protocol-30" target="_blank" rel="noopener noreferrer">Talk with Naeem.</a>';
   return `
-<aside class="post-end-cta">
-  <p>${lead}</p>
-  <a class="btn btn--solid" href="${href}" target="_blank" rel="${rel}">${label}</a>
-</aside>
 <section class="post-signup" id="daily-protocol" aria-labelledby="post-signup-title">
   <p class="post-signup__eyebrow">Free gift</p>
   <h2 id="post-signup-title">The Peak Humans Daily Protocol</h2>
@@ -1104,7 +1224,8 @@ function postEndHtml(cta) {
     <a class="btn btn--primary" href="/gifts/peak-humans-daily-protocol.pdf" target="_blank" rel="noopener">Download the PDF</a>
   </div>
   <noscript><p><a href="/gift" target="_blank" rel="noopener">Get the free Daily Protocol</a></p></noscript>
-</section>`;
+</section>
+<p class="post-end-line">${line}</p>`;
 }
 
 export { normalizePostHtml, isGuestInterview, guestInterviewDecision, interviewSearchText };
