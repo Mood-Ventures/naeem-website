@@ -1871,9 +1871,10 @@ main a:not(.btn):not(.home-more):not(.post-card__link):not(.video-embed):not(.ep
   color: var(--color-text-muted);
   font-size: 0.95rem;
 }
-.post-body .post-end-line a,
+main .post-body .post-end-line a:not(.btn):not(.home-more):not(.post-card__link):not(.video-embed):not(.episode-card__art),
 .post-end-line a {
   color: var(--color-white);
+  text-decoration: underline;
 }
 .post-signup p { color: var(--color-text-muted); }
 .post-signup__eyebrow {
