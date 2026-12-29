@@ -611,6 +611,35 @@ section { padding: 5rem 0; }
 }
 
 /* Blog */
+.blog-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0 0 2.25rem;
+}
+.blog-filters button {
+  background: transparent;
+  color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.45rem 0.95rem;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.blog-filters button[aria-pressed="true"] {
+  background: var(--color-white);
+  color: var(--color-bg);
+  border-color: var(--color-white);
+}
+.blog-section { margin: 0 0 3rem; }
+.blog-section h2 {
+  font-family: 'Playfair Display', serif;
+  color: var(--color-white);
+  text-align: left;
+  margin: 0 0 1.25rem;
+}
 .blog-list {
   display: flex;
   flex-direction: column;
@@ -622,7 +651,7 @@ section { padding: 5rem 0; }
   border-radius: 12px;
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
-.post-card:hover { border-color: var(--color-accent); transform: translateY(-3px); }
+.post-card:hover { border-color: var(--color-white); transform: translateY(-3px); }
 .post-card__link {
   display: block;
   padding: 2rem;
@@ -645,16 +674,16 @@ section { padding: 5rem 0; }
   color: var(--color-white);
 }
 .post-card__date {
-  color: var(--color-accent);
+  color: var(--color-white);
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-bottom: 0.75rem;
 }
 .post-card__excerpt { color: var(--color-text-muted); }
-.post-card__cta { color: var(--color-accent); font-weight: 600; font-size: 0.95rem; }
+.post-card__cta { color: var(--color-white); font-weight: 600; font-size: 0.95rem; }
 .blog-empty { text-align: center; color: var(--color-text-muted); }
-.blog-empty a { color: var(--color-accent); }
+.blog-empty a { color: var(--color-white); }
 
 .post-article {
   max-width: 700px;
@@ -1815,33 +1844,16 @@ main a:not(.btn):not(.home-more):not(.post-card__link):not(.video-embed):not(.ep
   .home-proof__quotes { max-width: 520px; }
 }
 
-/* Blog ending: topic CTA first, quieter Daily Protocol signup second */
-.post-end-cta {
-  margin: 2.5rem 0 1.25rem;
-  padding: 1.75rem 1.5rem;
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-accent);
-  border-radius: 16px;
-  text-align: center;
-}
-.post-end-cta p {
-  color: var(--color-text);
-  margin: 0 0 1.15rem;
-}
-.post-end-cta .btn { display: inline-block; }
-.post-body .post-end-cta a.btn--solid,
-.post-body .post-end-cta a.btn--solid:hover {
-  color: var(--color-bg);
-}
+/* Blog ending: Daily Protocol gift first, quiet topic line second */
 .post-body .post-signup__thanks a.btn--primary,
 .post-body .post-signup__thanks a.btn--primary:hover {
   color: var(--color-accent);
 }
 .post-signup {
-  margin: 1.25rem 0 2rem;
-  padding: 1.35rem 1.25rem;
-  background: transparent;
-  border: 1px solid var(--color-border);
+  margin: 2.5rem 0 1rem;
+  padding: 1.85rem 1.5rem;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-white);
   border-radius: 16px;
   text-align: center;
 }
@@ -1850,11 +1862,22 @@ main a:not(.btn):not(.home-more):not(.post-card__link):not(.video-embed):not(.ep
   text-align: center;
   color: var(--color-white);
   margin: 0 0 0.5rem;
-  font-size: 1.2rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 1.55rem;
+}
+.post-end-line {
+  margin: 0 0 2rem;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+.post-body .post-end-line a,
+.post-end-line a {
+  color: var(--color-white);
 }
 .post-signup p { color: var(--color-text-muted); }
 .post-signup__eyebrow {
-  color: var(--color-accent);
+  color: var(--color-white);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 0.75rem;
@@ -1897,8 +1920,8 @@ main a:not(.btn):not(.home-more):not(.post-card__link):not(.video-embed):not(.ep
   display: block;
   width: 100%;
   background: transparent;
-  color: var(--color-accent);
-  border: 2px solid var(--color-accent);
+  color: var(--color-white);
+  border: 2px solid var(--color-white);
   border-radius: 999px;
   padding: 0.75rem 1.25rem;
   font-weight: 700;
