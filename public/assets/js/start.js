@@ -164,11 +164,14 @@
       body: JSON.stringify(payload),
       signal: controller ? controller.signal : undefined
     }).then(function (res) {
-      if (!res.ok) throw new Error('status');
-    }).catch(function () {
-      return null;
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(data.error || 'Please try again.');
+      });
     }).then(function () {
       if (timer) clearTimeout(timer);
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
     });
   }
 
@@ -397,6 +400,10 @@
       button.disabled = false;
       button.textContent = 'Show my Peak Wheel';
       showScreen('results');
+    }).catch(function (err) {
+      button.disabled = false;
+      button.textContent = 'Show my Peak Wheel';
+      error.textContent = (err && err.message) || 'Please try again.';
     });
   });
 
