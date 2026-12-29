@@ -3,6 +3,8 @@
 //
 // Signup saves a D1 backup, then adds the person to Beehiiv with the
 // "daily protocol" tag. Kit is no longer the destination for this form.
+// After Beehiiv succeeds, a Resend delivery email goes out when
+// RESEND_API_KEY is set. Email failure never blocks the signup.
 
 import { beehiivConfigured, subscribeToBeehiiv } from './beehiiv.js';
 
@@ -11,7 +13,11 @@ const SEQUENCE_NAME = 'Peak Humans Daily Protocol';
 const WELCOME_SUBJECT = 'Your Peak Humans Daily Protocol';
 const PDF_PATH = '/gifts/peak-humans-daily-protocol.pdf';
 const UNDERSTANDING_WOMEN_PDF = '/assets/gifts/understanding-women-peak-humans.pdf';
+const THINKING_TOOLS_PDF = '/assets/gifts/7-thinking-tools-peak-humans.pdf';
 const PDF_URL = 'https://naeemmood.com' + PDF_PATH;
+const SITE_ORIGIN = 'https://naeemmood.com';
+const RESEND_FROM = 'Naeem Mahmood <n@naeemmood.com>';
+const RESEND_REPLY_TO = 'n@naeemmood.com';
 const POPUP_SCRIPT = '<script src="/assets/js/gift-popup.js" defer></script>';
 const SEND_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
@@ -70,10 +76,20 @@ export async function handleSubscribe(request, env) {
     return json({ error: 'Signup is temporarily unavailable.' }, 503);
   }
 
-  const understandingWomen = isUnderstandingWomenGift(payload.gift, source);
+  const thinkingTools = isThinkingToolsGift(payload.gift, source);
+  const understandingWomen = !thinkingTools && isUnderstandingWomenGift(payload.gift, source);
 
   try {
-    if (understandingWomen) {
+    if (thinkingTools) {
+      await subscribeToBeehiiv(env, {
+        email,
+        firstName,
+        source,
+        campaign: 'thinking-tools',
+        tags: ['thinking tools', 'source thinking tools'],
+        customFields: [{ name: 'Signup Source', value: 'thinking tools' }],
+      });
+    } else if (understandingWomen) {
       await subscribeToBeehiiv(env, {
         email,
         firstName,
@@ -98,9 +114,27 @@ export async function handleSubscribe(request, env) {
     return json({ error: 'We could not finish your signup. Please try again.' }, 502);
   }
 
+  const giftKind = thinkingTools ? 'thinking-tools' : understandingWomen ? 'understanding-women' : 'daily-protocol';
+  const emailEnabled = Boolean(env.RESEND_API_KEY);
+  if (emailEnabled) {
+    try {
+      await sendGiftEmail(env, { email, firstName, giftKind });
+    } catch (err) {
+      console.error('Resend gift email failed', err);
+    }
+  }
+
   const origin = new URL(request.url).origin;
-  const pdf = understandingWomen ? UNDERSTANDING_WOMEN_PDF : PDF_PATH;
-  return json({ ok: true, downloadUrl: origin + pdf });
+  const pdf = thinkingTools ? THINKING_TOOLS_PDF : understandingWomen ? UNDERSTANDING_WOMEN_PDF : PDF_PATH;
+  return json({ ok: true, downloadUrl: origin + pdf, emailEnabled });
+}
+
+function isThinkingToolsGift(gift, source) {
+  const requested = String(gift || '').trim().toLowerCase();
+  const path = String(source || '').replace(/\/+$/, '');
+  return requested === 'thinking-tools'
+    || path === '/thinking-tools'
+    || path === '/thinking-tools.html';
 }
 
 function isUnderstandingWomenGift(gift, source) {
@@ -353,6 +387,83 @@ async function kit(env, method, path, body) {
     throw new Error(message);
   }
   return data || {};
+}
+
+function giftEmailCopy(giftKind) {
+  if (giftKind === 'understanding-women') {
+    return {
+      subject: 'Your guide: Understanding Women',
+      line: 'Here is Understanding Women, a practical field guide for clarity, connection, and peace in love.',
+      label: 'Download Understanding Women',
+      url: SITE_ORIGIN + UNDERSTANDING_WOMEN_PDF,
+    };
+  }
+  if (giftKind === 'thinking-tools') {
+    return {
+      subject: 'Your guide: 7 Thinking Tools for Peak Performers',
+      line: 'Here is your copy of 7 Thinking Tools for Peak Performers, a short guide with practical tools you can use this week.',
+      label: 'Download 7 Thinking Tools for Peak Performers',
+      url: SITE_ORIGIN + THINKING_TOOLS_PDF,
+    };
+  }
+  return {
+    subject: 'Your Peak Humans Daily Protocol',
+    line: 'Here is The Peak Humans Daily Protocol, a simple daily system for energy, focus, and presence.',
+    label: 'Download The Peak Humans Daily Protocol',
+    url: SITE_ORIGIN + PDF_PATH,
+  };
+}
+
+function escapeHtml(value) {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+async function sendGiftEmail(env, person) {
+  const copy = giftEmailCopy(person.giftKind);
+  const greeting = person.firstName ? `Hi ${person.firstName},` : 'Hi,';
+  const text = [
+    greeting,
+    '',
+    copy.line,
+    '',
+    `${copy.label}: ${copy.url}`,
+    '',
+    'Naeem',
+  ].join('\n');
+  const html = [
+    '<!DOCTYPE html>',
+    '<html><body style="margin:0;padding:0;background:#000000;color:#ffffff;">',
+    '<div style="max-width:560px;margin:0 auto;padding:32px 20px;font-family:Georgia,serif;color:#ffffff;background:#000000;">',
+    `<p style="margin:0 0 16px;color:#ffffff;">${escapeHtml(greeting)}</p>`,
+    `<p style="margin:0 0 16px;color:#ffffff;">${escapeHtml(copy.line)}</p>`,
+    `<p style="margin:0 0 16px;"><a href="${copy.url}" style="color:#ffffff;">${escapeHtml(copy.label)}</a></p>`,
+    '<p style="margin:0;color:#ffffff;">Naeem</p>',
+    '</div></body></html>',
+  ].join('');
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: RESEND_FROM,
+      to: [person.email],
+      reply_to: RESEND_REPLY_TO,
+      subject: copy.subject,
+      html,
+      text,
+    }),
+  });
+  if (!res.ok) {
+    const detail = (await res.text()).slice(0, 300);
+    throw new Error(`Resend HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
+  }
 }
 
 function json(body, status = 200) {

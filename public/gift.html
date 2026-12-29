@@ -28,6 +28,8 @@
 .gift-signup__error{color:#ff6b6b;min-height:1em;margin:.5rem 0 0;font-size:.9rem}
 .gift-signup__note{color:var(--color-text-muted)!important;font-size:.85rem;margin:.75rem 0 0;text-align:center}
 .gift-signup button{display:block;width:100%;background:#fff;color:#0a0a0a;border:0;border-radius:999px;padding:.85rem 1.25rem;font-weight:700;cursor:pointer;margin-top:.5rem;font-size:1rem}
+.gift-signup .btn--primary{display:block;width:100%;box-sizing:border-box;background:#fff;color:#0a0a0a;border-color:#fff;text-align:center}
+.gift-signup .btn--primary:hover{background:#fff;color:#0a0a0a;box-shadow:none}
 </style>
 </head>
 <body>
@@ -61,8 +63,8 @@
       </form>
 
       <div class="gift-signup" id="gift-thanks" hidden style="text-align:center;">
-        <p>Your protocol is ready. A copy is also on its way to your inbox.</p>
-        <a class="btn btn--primary" id="gift-download" href="/gifts/peak-humans-daily-protocol.pdf" target="_blank" rel="noopener">Download the PDF</a>
+        <p id="gift-thanks-line">Your protocol is ready.</p>
+        <a class="btn btn--primary" id="gift-download" href="/gifts/peak-humans-daily-protocol.pdf" target="_blank" rel="noopener">Download the protocol</a>
       </div>
     </div>
   </section>
@@ -122,7 +124,16 @@
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (!res.ok) throw new Error(data.error || 'Please try again.');
         try { localStorage.setItem('ph-daily-protocol-subscribed', '1'); } catch (e) {}
-        if (data.downloadUrl) document.getElementById('gift-download').href = data.downloadUrl;
+        var download = document.getElementById('gift-download');
+        var thanksLine = document.getElementById('gift-thanks-line');
+        if (data.downloadUrl && data.downloadUrl.indexOf('peak-humans-daily-protocol.pdf') !== -1) download.href = data.downloadUrl;
+        download.target = '_blank';
+        download.rel = 'noopener';
+        if (thanksLine) {
+          thanksLine.textContent = data.emailEnabled
+            ? 'Your protocol is ready. A copy is on its way to your inbox.'
+            : 'Your protocol is ready.';
+        }
         form.hidden = true;
         thanks.hidden = false;
       });
