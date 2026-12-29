@@ -5,7 +5,9 @@ CREATE TABLE IF NOT EXISTS posts (
   body_html TEXT NOT NULL,
   published_at TEXT NOT NULL DEFAULT (datetime('now')),
   -- Substack permalink for imported newsletters. Null for posts written in /admin/new.
-  source_url TEXT
+  source_url TEXT,
+  -- End-of-post CTA: coaching (discovery call) or speaking (/speaking). Empty defaults to coaching.
+  cta TEXT
 );
 
 -- Last successful Substack import (ISO timestamp). Used to skip repeat work on /blog.

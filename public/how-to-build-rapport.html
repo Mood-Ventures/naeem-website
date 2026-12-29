@@ -158,7 +158,7 @@
   <section class="section--alt">
     <div class="container container--narrow">
     <nav class="post-meta post-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Blog</a></nav>
-    <article class="post-article">
+    <article class="post-article" data-post-cta="speaking">
       <img src="/assets/img/og-how-to-build-rapport.png" alt="How to Build Rapport (And Why It Is the Start of Influence)" width="1200" height="630" style="display:block;max-width:100%;height:auto;border-radius:16px;margin:0 0 1.5rem">
       <p class="post-meta">December 15, 2026</p>
       <div class="post-body">
@@ -185,27 +185,31 @@
 <p>Rapport grows when you do what you said you would do, even when it is small. Send the note. Make the introduction. Follow up on time. Trust is built in these small moments.</p>
 <h2>Your practice this week</h2>
 <p>Pick three conversations. Start each one with a single question and no pitch. Notice how the other person responds.</p>
-<p>If you enjoy this kind of work, this is the kind of skill we work on together in the <a href="https://naeemmood.com/mastermind" target="_blank" rel="noopener">Peak Humans Mastermind</a>. It is built for founders and leaders who want to influence at the highest level and perform at their peak.</p>
+
 <p>If you are planning a sales event, Naeem also works as a <a href="https://naeemmood.com/speaking" target="_blank" rel="noopener">sales keynote speaker</a>.</p>
 <p><em>About Naeem: I am a former Tony Robbins speaker. During 5 years with Tony Robbins, I led over 1,000 workshops with business owners across the United States, impacting more than 50,000 lives.</em></p>
 
+
+      <aside class="post-end-cta">
+  <p>If you want this for your sales team or your next event, bring Naeem in to speak.</p>
+  <a class="btn btn--solid" href="/speaking" target="_blank" rel="noopener">Book Naeem to Speak</a>
+</aside>
       <section class="post-signup" id="daily-protocol" aria-labelledby="post-signup-title">
   <p class="post-signup__eyebrow">Free gift</p>
-  <h2 id="post-signup-title">Get The Peak Humans Daily Protocol</h2>
-  <p>Join the Peak Humans email list and I'll send you <strong>The Peak Humans Daily Protocol:</strong> a simple daily system for energy, focus and presence. Small reps, every day. No hype, just practical tools for change.</p>
+  <h2 id="post-signup-title">The Peak Humans Daily Protocol</h2>
+  <p>A simple daily system for energy, focus, and presence.</p>
   <form class="post-signup__form" novalidate>
-    <label for="ps-first-name">First name <span>optional</span><input id="ps-first-name" name="first_name" type="text" autocomplete="given-name" maxlength="80"></label>
     <label for="ps-email">Email<input id="ps-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></label>
-    <button class="btn btn--primary" type="submit">Send me the protocol</button>
+    <button type="submit">Send me the protocol</button>
     <p class="post-signup__error" role="alert" aria-live="polite"></p>
     <p class="post-signup__note">No spam. Unsubscribe any time.</p>
   </form>
   <div class="post-signup__thanks" hidden>
-    <p>Download The Peak Humans Daily Protocol now. A copy is also coming to your inbox.</p>
+    <p>Your protocol is ready. A copy is also on its way to your inbox.</p>
     <a class="btn btn--primary" href="/gifts/peak-humans-daily-protocol.pdf" target="_blank" rel="noopener">Download the PDF</a>
   </div>
+  <noscript><p><a href="/gift" target="_blank" rel="noopener">Get the free Daily Protocol</a></p></noscript>
 </section>
-
       </div>
       <a class="post-back" href="/blog">Back to the blog</a>
     </article>
@@ -240,38 +244,7 @@
 </footer>
 
 <script src="/assets/js/main.js"></script>
-<script>
-(function () {
-  var box = document.getElementById('daily-protocol');
-  if (!box) return;
-  var form = box.querySelector('form');
-  form.addEventListener('submit', function (event) {
-    event.preventDefault();
-    var error = form.querySelector('.post-signup__error');
-    var button = form.querySelector('button');
-    var email = form.email.value.trim();
-    error.textContent = '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { error.textContent = 'Enter a valid email address.'; form.email.focus(); return; }
-    button.disabled = true; button.textContent = 'Sending...';
-    fetch('/api/subscribe', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ email: email, first_name: form.first_name.value.trim(), source: location.pathname })
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) {
-        if (!res.ok) throw new Error(data.error || 'Please try again.');
-        try { localStorage.setItem('ph-daily-protocol-subscribed', '1'); } catch (e) {}
-        var thanks = box.querySelector('.post-signup__thanks');
-        if (data.downloadUrl) thanks.querySelector('a').href = data.downloadUrl;
-        form.hidden = true; thanks.hidden = false;
-      });
-    }).catch(function (err) {
-      error.textContent = err.message || 'Please try again.';
-      button.disabled = false; button.textContent = 'Send me the protocol';
-    });
-  });
-})();
-</script>
+<script src="/assets/js/post-end.js"></script>
 
 <script src="/assets/js/gift-popup.js" defer></script></body>
 </html>
