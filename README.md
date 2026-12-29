@@ -27,6 +27,10 @@ Then open http://localhost:8843/public/
 
 Links inside a blog post (the article body, sources, calls to action, and inline links) open in a new tab with `target="_blank"` and `rel="noopener"`. The renderer adds those attributes to anchors in post bodies and on the blog index cards. Leave site navigation, the footer, and the logo in the same tab.
 
+## Signups
+
+`/gift`, the gift pop-up, and `/start` save a D1 backup, then add the person to the Beehiiv publication `pub_b9acb5d5-cfa2-4e4b-9406-817393940850`. The Worker needs the `BEEHIIV_API_KEY` secret. `BEEHIIV_PUBLICATION_ID` is set in `wrangler.jsonc`.
+
 ## Deploying (GitHub + Cloudflare)
 
 This project deploys as a Cloudflare Workers static-assets site (see `wrangler.jsonc`). Push to `main` to deploy. Point the `naeemmood.com` custom domain at the Worker from the Cloudflare dashboard once ready to cut over DNS.

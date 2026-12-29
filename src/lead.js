@@ -1,5 +1,7 @@
-// POST /api/lead stores a Peak Wheel submission in D1.
+// POST /api/lead stores a Peak Wheel submission in D1, then sends it to Beehiiv.
 // The Apps Script in lead-capture/ is a later Sheet and email hookup, not this path.
+
+import { beehiivConfigured, subscribeToBeehiiv } from './beehiiv.js';
 
 const MAX_BODY = 16000;
 
@@ -83,6 +85,40 @@ export async function handleLead(request, env) {
   } catch (err) {
     console.error('lead save failed', err);
     return json({ error: 'We could not save your score. Please try again.' }, 500);
+  }
+
+  if (!beehiivConfigured(env)) {
+    console.error('BEEHIIV_API_KEY is not configured');
+    return json({ error: 'Lead capture is temporarily unavailable.' }, 503);
+  }
+
+  const gapList = Array.isArray(payload.gaps) ? payload.gaps : [];
+  const gapLabels = gapList
+    .map((gap) => (gap && (gap.label || gap.id) ? String(gap.label || gap.id) : ''))
+    .filter(Boolean)
+    .slice(0, 2);
+  const tags = ['peak wheel'];
+  if (peakScore != null) tags.push(`peak wheel score ${peakScore}`);
+  gapLabels.forEach((label, index) => {
+    tags.push(index === 0 ? `gap ${label}` : `second gap ${label}`);
+  });
+
+  try {
+    await subscribeToBeehiiv(env, {
+      email,
+      firstName,
+      source: '/start',
+      campaign: 'peak-wheel',
+      tags,
+      customFields: [
+        { name: 'Peak Wheel Score', value: peakScore == null ? '' : String(peakScore) },
+        { name: 'Biggest Gap', value: gapLabels[0] || '' },
+        { name: 'Second Biggest Gap', value: gapLabels[1] || '' },
+      ],
+    });
+  } catch (err) {
+    console.error('Beehiiv lead subscribe failed', err);
+    return json({ error: 'We could not finish saving your score. Please try again.' }, 502);
   }
 
   return json({ ok: true });

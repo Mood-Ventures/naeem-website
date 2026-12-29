@@ -1,9 +1,10 @@
 // Daily Protocol opt-in. Isolated from the blog renderer so styling edits
 // in worker.js do not have to touch this file.
 //
-// Kit v4 can create tags and sequences. It cannot create forms or visual
-// automations. Signup adds the person to the "Peak Humans Daily Protocol"
-// tag and to the sequence of the same name, which sends the welcome email.
+// Signup saves a D1 backup, then adds the person to Beehiiv with the
+// "daily protocol" tag. Kit is no longer the destination for this form.
+
+import { beehiivConfigured, subscribeToBeehiiv } from './beehiiv.js';
 
 const TAG_NAME = 'Peak Humans Daily Protocol';
 const SEQUENCE_NAME = 'Peak Humans Daily Protocol';
@@ -50,10 +51,6 @@ export async function handleSubscribe(request, env) {
     console.error('BLOG_DB binding is missing');
     return json({ error: 'Signup is temporarily unavailable.' }, 503);
   }
-  if (!env.KIT_API_KEY) {
-    console.error('KIT_API_KEY is not configured');
-    return json({ error: 'Signup is temporarily unavailable.' }, 503);
-  }
 
   try {
     await ensureSubscribers(env);
@@ -67,10 +64,21 @@ export async function handleSubscribe(request, env) {
     return json({ error: 'We could not save your signup. Please try again.' }, 500);
   }
 
+  if (!beehiivConfigured(env)) {
+    console.error('BEEHIIV_API_KEY is not configured');
+    return json({ error: 'Signup is temporarily unavailable.' }, 503);
+  }
+
   try {
-    await subscribeInKit(env, { email, firstName, source });
+    await subscribeToBeehiiv(env, {
+      email,
+      firstName,
+      source,
+      campaign: 'daily-protocol',
+      tags: ['daily protocol'],
+    });
   } catch (err) {
-    console.error('Kit subscribe failed', err);
+    console.error('Beehiiv subscribe failed', err);
     return json({ error: 'We could not finish your signup. Please try again.' }, 502);
   }
 
