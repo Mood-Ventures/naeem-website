@@ -63,7 +63,7 @@
       </form>
 
       <div class="gift-signup" id="gift-thanks" hidden style="text-align:center;">
-        <p>Your protocol is ready.</p>
+        <p id="gift-thanks-line">Your protocol is ready.</p>
         <a class="btn btn--primary" id="gift-download" href="/gifts/peak-humans-daily-protocol.pdf" target="_blank" rel="noopener">Download the protocol</a>
       </div>
     </div>
@@ -125,9 +125,15 @@
         if (!res.ok) throw new Error(data.error || 'Please try again.');
         try { localStorage.setItem('ph-daily-protocol-subscribed', '1'); } catch (e) {}
         var download = document.getElementById('gift-download');
+        var thanksLine = document.getElementById('gift-thanks-line');
         if (data.downloadUrl && data.downloadUrl.indexOf('peak-humans-daily-protocol.pdf') !== -1) download.href = data.downloadUrl;
         download.target = '_blank';
         download.rel = 'noopener';
+        if (thanksLine) {
+          thanksLine.textContent = data.emailEnabled
+            ? 'Your protocol is ready. A copy is on its way to your inbox.'
+            : 'Your protocol is ready.';
+        }
         form.hidden = true;
         thanks.hidden = false;
       });
