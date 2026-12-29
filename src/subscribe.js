@@ -3,6 +3,8 @@
 //
 // Signup saves a D1 backup, then adds the person to Beehiiv with the
 // "daily protocol" tag. Kit is no longer the destination for this form.
+// After Beehiiv succeeds, a Resend delivery email goes out when
+// RESEND_API_KEY is set. Email failure never blocks the signup.
 
 import { beehiivConfigured, subscribeToBeehiiv } from './beehiiv.js';
 
@@ -12,8 +14,10 @@ const WELCOME_SUBJECT = 'Your Peak Humans Daily Protocol';
 const PDF_PATH = '/gifts/peak-humans-daily-protocol.pdf';
 const UNDERSTANDING_WOMEN_PDF = '/assets/gifts/understanding-women-peak-humans.pdf';
 const THINKING_TOOLS_PDF = '/assets/gifts/7-thinking-tools-peak-humans.pdf';
-const SITE_ORIGIN = 'https://naeemmood.com';
 const PDF_URL = 'https://naeemmood.com' + PDF_PATH;
+const SITE_ORIGIN = 'https://naeemmood.com';
+const RESEND_FROM = 'Naeem <n@naeemmood.com>';
+const RESEND_REPLY_TO = 'n@naeemmood.com';
 const POPUP_SCRIPT = '<script src="/assets/js/gift-popup.js" defer></script>';
 const SEND_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
@@ -114,14 +118,15 @@ export async function handleSubscribe(request, env) {
   const origin = new URL(request.url).origin;
   const pdf = thinkingTools ? THINKING_TOOLS_PDF : understandingWomen ? UNDERSTANDING_WOMEN_PDF : PDF_PATH;
   const giftKind = thinkingTools ? 'thinking-tools' : understandingWomen ? 'understanding-women' : dailyProtocol ? 'daily-protocol' : '';
-  if (giftKind && env.RESEND_API_KEY) {
+  const emailEnabled = Boolean(env.RESEND_API_KEY);
+  if (giftKind && emailEnabled) {
     try {
       await sendGiftEmail(env, { email, firstName, giftKind });
     } catch (err) {
       console.error('Resend gift email failed', err);
     }
   }
-  return json({ ok: true, downloadUrl: origin + pdf });
+  return json({ ok: true, downloadUrl: origin + pdf, emailEnabled });
 }
 
 function isThinkingToolsGift(gift, source) {
@@ -171,9 +176,9 @@ async function sendGiftEmail(env, { email, firstName, giftKind }) {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: 'Naeem <n@naeemmood.com>',
+      from: RESEND_FROM,
       to: [email],
-      reply_to: 'n@naeemmood.com',
+      reply_to: RESEND_REPLY_TO,
       subject: message.subject,
       html: message.html,
       text: message.text,
