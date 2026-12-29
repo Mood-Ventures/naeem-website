@@ -97,7 +97,7 @@ export async function handleLead(request, env) {
     .map((gap) => (gap && (gap.label || gap.id) ? String(gap.label || gap.id) : ''))
     .filter(Boolean)
     .slice(0, 2);
-  const tags = ['peak wheel'];
+  const tags = ['peak wheel', 'source start'];
   if (peakScore != null) tags.push(`peak wheel score ${peakScore}`);
   gapLabels.forEach((label, index) => {
     tags.push(index === 0 ? `gap ${label}` : `second gap ${label}`);
@@ -111,6 +111,7 @@ export async function handleLead(request, env) {
       campaign: 'peak-wheel',
       tags,
       customFields: [
+        { name: 'Signup Source', value: 'start' },
         { name: 'Peak Wheel Score', value: peakScore == null ? '' : String(peakScore) },
         { name: 'Biggest Gap', value: gapLabels[0] || '' },
         { name: 'Second Biggest Gap', value: gapLabels[1] || '' },

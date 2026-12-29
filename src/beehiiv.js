@@ -27,8 +27,9 @@ export async function subscribeToBeehiiv(env, person) {
   const created = await beehiiv(env, 'POST', `/publications/${publication}/subscriptions`, {
     email: person.email,
     reactivate_existing: true,
-    send_welcome_email: false,
-    utm_source: 'naeemmood.com',
+    // Kit previously sent the Daily Protocol welcome sequence on signup.
+    send_welcome_email: true,
+    utm_source: 'website',
     utm_medium: 'website',
     utm_campaign: person.campaign || 'site-signup',
     referring_site: person.source ? `https://naeemmood.com${person.source}` : 'https://naeemmood.com/',

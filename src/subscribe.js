@@ -70,12 +70,14 @@ export async function handleSubscribe(request, env) {
   }
 
   try {
+    const signupSource = source === '/gift' || source === '/gift.html' ? 'gift' : 'blog';
     await subscribeToBeehiiv(env, {
       email,
       firstName,
       source,
-      campaign: 'daily-protocol',
-      tags: ['daily protocol'],
+      campaign: signupSource === 'gift' ? 'gift' : 'blog',
+      tags: ['daily protocol', `source ${signupSource}`],
+      customFields: [{ name: 'Signup Source', value: signupSource }],
     });
   } catch (err) {
     console.error('Beehiiv subscribe failed', err);

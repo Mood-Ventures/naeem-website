@@ -29,7 +29,7 @@ Links inside a blog post (the article body, sources, calls to action, and inline
 
 ## Signups
 
-`/gift`, the gift pop-up, and `/start` save a D1 backup, then add the person to the Beehiiv publication `pub_b9acb5d5-cfa2-4e4b-9406-817393940850`. The Worker needs the `BEEHIIV_API_KEY` secret. `BEEHIIV_PUBLICATION_ID` is set in `wrangler.jsonc`.
+`/gift`, the gift pop-up, blog signups, and `/start` save a D1 backup, then add the person to the Beehiiv publication `pub_b9acb5d5-cfa2-4e4b-9406-817393940850`. The Worker needs the `BEEHIIV_API_KEY` secret. `BEEHIIV_PUBLICATION_ID` is set in `wrangler.jsonc`.
 
 ## Deploying (GitHub + Cloudflare)
 
