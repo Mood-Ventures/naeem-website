@@ -21,7 +21,8 @@ Then open http://localhost:8843/public/
 - Apply and discovery-call buttons open https://tidycal.com/peakhumans/peakhuman-protocol-30. `/breakthrough-call` redirects there.
 - `assets/css/styles.css` — all styles
 - `assets/js/main.js` — mobile nav toggle + scroll-reveal animations
-- `assets/img/naeem-mood-wordmark.svg` — header wordmark
+- `assets/img/naeem-mood-mark.svg` — header NM circle
+- `assets/img/naeem-mood-wordmark-compact.svg` — header wordmark
 - `favicon.ico`, `assets/img/favicon.svg`, `assets/img/favicon-32.png`, `assets/img/apple-touch-icon.png` — NM mark icons
 
 ## Blog posts

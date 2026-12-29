@@ -1107,8 +1107,8 @@ ${options.canonical && /^https?:\/\//i.test(options.canonical) ? `<link rel="can
 <nav class="nav">
   <div class="container nav__inner">
     <a class="nav__logo" href="/" aria-label="Naeem Mood home">
-      <img class="nav__logo-full" src="/assets/img/naeem-mood-wordmark.svg" alt="Naeem Mood, Keynote Speaker and Coach" width="300" height="50">
-      <img class="nav__logo-compact" src="/assets/img/naeem-mood-wordmark-compact.svg" alt="" width="188" height="19">
+      <img class="nav__logo-mark" src="/assets/img/naeem-mood-mark.svg" alt="" width="40" height="40">
+      <img class="nav__logo-wordmark" src="/assets/img/naeem-mood-wordmark-compact.svg" alt="Naeem Mood" width="387" height="40">
     </a>
     <div class="nav__links">
       <a class="nav__link" href="/speaking">Speaking</a>
@@ -1980,8 +1980,8 @@ ${GA4_HEAD_SNIPPET}<!-- Meta Pixel Code -->
 <nav class="nav">
   <div class="container nav__inner">
     <a class="nav__logo" href="/" aria-label="Naeem Mood home">
-      <img class="nav__logo-full" src="/assets/img/naeem-mood-wordmark.svg" alt="Naeem Mood, Keynote Speaker and Coach" width="300" height="50">
-      <img class="nav__logo-compact" src="/assets/img/naeem-mood-wordmark-compact.svg" alt="" width="188" height="19">
+      <img class="nav__logo-mark" src="/assets/img/naeem-mood-mark.svg" alt="" width="40" height="40">
+      <img class="nav__logo-wordmark" src="/assets/img/naeem-mood-wordmark-compact.svg" alt="Naeem Mood" width="387" height="40">
     </a>
     <div class="nav__links">
       <a class="nav__link" href="/speaking.html">Speaking</a>
