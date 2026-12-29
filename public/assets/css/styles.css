@@ -1814,6 +1814,14 @@ main a:not(.btn):not(.home-more):not(.post-card__link):not(.video-embed):not(.ep
   margin: 0 0 1.15rem;
 }
 .post-end-cta .btn { display: inline-block; }
+.post-body .post-end-cta a.btn--solid,
+.post-body .post-end-cta a.btn--solid:hover {
+  color: var(--color-bg);
+}
+.post-body .post-signup__thanks a.btn--primary,
+.post-body .post-signup__thanks a.btn--primary:hover {
+  color: var(--color-accent);
+}
 .post-signup {
   margin: 1.25rem 0 2rem;
   padding: 1.35rem 1.25rem;
