@@ -63,6 +63,27 @@ const BLOG_ARTICLE_CANONICALS = {
   'what-a-great-sales-trainer-teaches': 'https://naeemmood.com/sales-trainer-influence',
 };
 
+// Guest episodes imported from the newsletter. Keep them with the other podcast posts.
+const NEWSLETTER_PODCAST_SLUGS = new Set([
+  'the-psychologist-wall-street-calls',
+  'win-in-business-and-at-home-with',
+]);
+
+// Index cards only. Post pages keep their original images.
+const BLOG_CARD_COVERS = {
+  'the-psychologist-wall-street-calls': '/assets/img/blog/covers/dave-popple.jpg',
+  'win-in-business-and-at-home-with': '/assets/img/blog/covers/kevin-rice.jpg',
+  'what-im-letting-my-brain-delete': '/assets/img/blog/covers/what-im-letting-my-brain-delete.jpg',
+  'what-are-you-buying': '/assets/img/blog/covers/what-are-you-buying.jpg',
+  'problem-frame-vs-outcome-frame-cc8': '/assets/img/blog/covers/problem-frame-vs-outcome-frame.jpg',
+  'three-ways-i-like-to-start-the-day': '/assets/img/blog/covers/three-ways-i-like-to-start-the-day.jpg',
+  'watching-the-simulation': '/assets/img/blog/covers/watching-the-simulation.jpg',
+  'what-burning-man-gave-me': '/assets/img/blog/covers/what-burning-man-gave-me.jpg',
+  'how-i-prepped-for-the-best-weekend': '/assets/img/blog/covers/how-i-prepped-for-the-best-weekend.jpg',
+  'build-a-big-fire': '/assets/img/blog/covers/build-a-big-fire.jpg',
+  'the-fulfillment-gap': '/assets/img/blog/covers/the-fulfillment-gap.jpg',
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -501,18 +522,33 @@ async function renderBlog(env) {
     .filter((post) => !isPodcastStaticPost(post))
     .slice()
     .sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const podcasts = STATIC_POSTS
-    .filter((post) => isPodcastStaticPost(post))
-    .slice()
-    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const newsletters = (results || [])
-    .filter((post) => !BLOG_INDEX_HIDDEN_SLUGS.has(post.slug))
+  const visible = (results || []).filter((post) => !BLOG_INDEX_HIDDEN_SLUGS.has(post.slug));
+  const staticPodcastTitles = new Set(
+    STATIC_POSTS.filter((post) => isPodcastStaticPost(post)).map((post) => normalizeBlogTitle(post.title))
+  );
+  const newsletterPodcasts = visible.filter((post) =>
+    isNewsletterPodcastEpisode(post) && !staticPodcastTitles.has(normalizeBlogTitle(post.title))
+  );
+  const podcastCards = [
+    ...STATIC_POSTS.filter((post) => isPodcastStaticPost(post)).map((post) => ({
+      date: post.date,
+      html: staticPostCard(post),
+    })),
+    ...newsletterPodcasts.map((post) => ({
+      date: String(post.published_at || '').slice(0, 10),
+      html: nativePostCard(post),
+    })),
+  ]
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .map((item) => item.html);
+  const newsletters = visible
+    .filter((post) => !isNewsletterPodcastEpisode(post))
     .slice()
     .sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)));
 
   const sections = [
     blogSection('articles', 'Articles', articles.map(staticPostCard)),
-    blogSection('podcasts', 'Podcast episodes', podcasts.map(staticPostCard)),
+    blogSection('podcasts', 'Podcast episodes', podcastCards),
     blogSection('newsletter', 'Newsletter', newsletters.map(nativePostCard)),
   ].filter(Boolean);
 
@@ -694,6 +730,22 @@ function isPodcastStaticPost(post) {
   return String(post.thumb || '').includes('/episodes/');
 }
 
+function normalizeBlogTitle(title) {
+  return String(title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function isNewsletterPodcastEpisode(post) {
+  const slug = String(post && post.slug || '');
+  if (NEWSLETTER_PODCAST_SLUGS.has(slug)) return true;
+  const title = String(post && post.title || '');
+  const html = String(post && post.body_html || '');
+  const hay = `${title}\n${html}`;
+  if (/podcasts\.apple\.com\/[^"'<\s]*id1523759669/i.test(hay)) return true;
+  if (/\bI sat down with\b/i.test(hay)) return true;
+  if (/\bPeak Humans podcast\b/i.test(hay) && /\bwith\s+[A-Z]/.test(title)) return true;
+  return false;
+}
+
 function blogFiltersHtml() {
   const filters = [
     ['all', 'All'],
@@ -750,8 +802,9 @@ function staticPostCard(post) {
 function nativePostCard(post) {
   const html = normalizePostHtml(post.body_html || '');
   const imgMatch = html.match(/<img\b[^>]*\ssrc="([^"]+)"/i);
-  const thumb = imgMatch
-    ? `<div class="post-card__thumb"><img src="${escapeHtml(decodeEntities(imgMatch[1]))}" alt="" loading="lazy"></div>`
+  const cover = BLOG_CARD_COVERS[post.slug] || (imgMatch ? decodeEntities(imgMatch[1]) : '');
+  const thumb = cover
+    ? `<div class="post-card__thumb"><img src="${escapeHtml(cover)}" alt="" loading="lazy"></div>`
     : '';
   const plain = decodeEntities(
     html.replace(/<figure\b[^>]*>[\s\S]*?<\/figure>/gi, ' ').replace(/<[^>]+>/g, ' ')
