@@ -71,8 +71,8 @@ const NEWSLETTER_PODCAST_SLUGS = new Set([
 
 // Index cards only. Post pages keep their original images.
 const BLOG_CARD_COVERS = {
-  'the-psychologist-wall-street-calls': '/assets/img/blog/covers/dave-popple.jpg',
-  'win-in-business-and-at-home-with': '/assets/img/blog/covers/kevin-rice.jpg',
+  'the-psychologist-wall-street-calls': '/assets/img/episodes/thumbs-2026-12/ep-230-youtube.jpg',
+  'win-in-business-and-at-home-with': '/assets/img/episodes/thumbs-2026-12/ep-229-youtube.jpg',
   'what-im-letting-my-brain-delete': '/assets/img/blog/covers/what-im-letting-my-brain-delete.jpg',
   'what-are-you-buying': '/assets/img/blog/covers/what-are-you-buying.jpg',
   'problem-frame-vs-outcome-frame-cc8': '/assets/img/blog/covers/problem-frame-vs-outcome-frame.jpg',
@@ -657,7 +657,7 @@ const STATIC_POSTS = [
     title: 'Biological and Behavioral Mastery for High Performers with Jackson Hightower',
     date: '2026-05-01',
     excerpt: 'Jackson Hightower on biological optimization, behavioral mastery, and why ambition stalls without the right data and direction.',
-    thumb: 'https://naeemmood.com/assets/img/episodes/jackson-hightower.jpg',
+    thumb: '/assets/img/episodes/thumbs-2026-12/ep-222-youtube.jpg',
     alt: 'Biological and Behavioral Mastery for High Performers with Jackson Hightower',
   },
   {
@@ -665,7 +665,7 @@ const STATIC_POSTS = [
     title: 'Beyond the Bottleneck with Jairek Robbins',
     date: '2026-04-21',
     excerpt: 'Jairek Robbins on the bottleneck founders create, and why peak performance depends on where a leader spends time and energy.',
-    thumb: 'https://naeemmood.com/assets/img/episodes/jairek-robbins.jpg',
+    thumb: '/assets/img/episodes/thumbs-2026-12/ep-221-youtube.jpg',
     alt: 'Beyond the Bottleneck with Jairek Robbins',
   },
   {
@@ -673,7 +673,7 @@ const STATIC_POSTS = [
     title: 'The Art of the Heart with Salim Najjar',
     date: '2025-12-17',
     excerpt: 'Salim Najjar, That HRV Guy, on heart rate variability as a signal for recovery, performance, and emotional regulation.',
-    thumb: 'https://naeemmood.com/assets/img/episodes/salim-najjar.jpg',
+    thumb: '/assets/img/episodes/thumbs-2026-12/ep-213-youtube.jpg',
     alt: 'The Art of the Heart with Salim Najjar',
   },
   {
@@ -681,7 +681,7 @@ const STATIC_POSTS = [
     title: 'From Welfare to Wealth with Christian Mickelsen',
     date: '2025-07-04',
     excerpt: 'Christian Mickelsen on coaching, getting clients, and building a business that moves people from scarcity to contribution.',
-    thumb: 'https://naeemmood.com/assets/img/episodes/christian-mickelsen.jpg',
+    thumb: '/assets/img/episodes/thumbs-2026-12/ep-198-youtube.jpg',
     alt: 'From Welfare to Wealth with Christian Mickelsen',
   },
   {
@@ -689,7 +689,7 @@ const STATIC_POSTS = [
     title: 'Principles of Success with Jack Canfield',
     date: '2025-05-21',
     excerpt: 'Jack Canfield on The Success Principles, Chicken Soup for the Soul, and moving past limiting beliefs.',
-    thumb: 'https://naeemmood.com/assets/img/episodes/jack-canfield-principles-of-success.jpg',
+    thumb: '/assets/img/episodes/thumbs-2026-12/ep-197-youtube.jpg',
     alt: 'Naeem Mahmood and Jack Canfield, Principles of Success',
   },
   {
@@ -697,7 +697,7 @@ const STATIC_POSTS = [
     title: "It's All About The Ride with Scott Page",
     date: '2024-11-14',
     excerpt: 'Scott Page, musician and entrepreneur known for Pink Floyd, Supertramp, and Toto, on Peak Humans.',
-    thumb: 'https://naeemmood.com/assets/img/episodes/scott-page-its-all-about-the-ride.jpg',
+    thumb: '/assets/img/episodes/thumbs-2026-12/ep-180-youtube.jpg',
     alt: "Naeem Mahmood and Scott Page, It's All About The Ride",
   },
   {
@@ -705,7 +705,7 @@ const STATIC_POSTS = [
     title: 'Insights from a Navy Pilot Turned Sales Coach with Rudy Rodriguez',
     date: '2024-10-02',
     excerpt: 'Rudy Rodriguez, a former Navy aviator turned sales coach, on the move into entrepreneurship, integrity, and peer groups.',
-    thumb: 'https://naeemmood.com/assets/img/episodes/rudy-rodriguez-navy-pilot-sales-coach.jpg',
+    thumb: '/assets/img/episodes/thumbs-2026-12/ep-174-youtube.jpg',
     alt: 'Naeem Mahmood and Rudy Rodriguez, Insights from a Navy Pilot Turned Sales Coach',
   },
   {
@@ -713,7 +713,7 @@ const STATIC_POSTS = [
     title: 'What Are You Leaving On The Table? with Kristen Holmes',
     date: '2023-08-24',
     excerpt: 'Kristen Holmes, VP of Performance Science at WHOOP, on training, recovery, and sleep.',
-    thumb: 'https://naeemmood.com/assets/img/episodes/kristen-holmes-what-are-you-leaving-on-the-table.jpg',
+    thumb: '/assets/img/episodes/thumbs-2026-12/ep-140-youtube.jpg',
     alt: 'Peak Humans episode with Kristen Holmes of WHOOP',
   },
   {
@@ -721,7 +721,7 @@ const STATIC_POSTS = [
     title: 'Purposeful Performance with Bennie Fowler',
     date: '2021-04-28',
     excerpt: 'Bennie Fowler, NFL veteran and Super Bowl champion, on purposeful performance, goals, habits, and mindset.',
-    thumb: 'https://naeemmood.com/assets/img/episodes/bennie-fowler-purposeful-performance.jpg',
+    thumb: '/assets/img/episodes/thumbs-2026-12/ep-39-youtube.jpg',
     alt: 'Peak Humans episode with Bennie Fowler',
   },
 ];
@@ -788,7 +788,8 @@ function blogFilterScript() {
 
 function staticPostCard(post) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(post.date) ? formatDate(post.date + ' 12:00:00') : '';
-  return `<article class="post-card">
+  const episode = isPodcastStaticPost(post);
+  return `<article class="post-card${episode ? ' post-card--episode' : ''}">
     <a class="post-card__link" href="${escapeHtml(post.href)}" target="_blank" rel="noopener">
       ${post.thumb ? `<div class="post-card__thumb"><img src="${escapeHtml(post.thumb)}" alt="${escapeHtml(post.alt || '')}" loading="lazy"></div>` : ''}
       <h3>${escapeHtml(post.title)}</h3>
@@ -811,7 +812,8 @@ function nativePostCard(post) {
   ).replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').trim();
   const excerpt = plain.slice(0, 180);
   const more = plain.length > 180 ? '&hellip;' : '';
-  return `<article class="post-card">
+  const episode = isNewsletterPodcastEpisode(post);
+  return `<article class="post-card${episode ? ' post-card--episode' : ''}">
     <a class="post-card__link" href="/blog/${escapeHtml(post.slug)}" target="_blank" rel="noopener">
       ${thumb}
       <h3>${escapeHtml(post.title)}</h3>
@@ -1285,7 +1287,34 @@ const INTERVIEW_OVERRIDES = {
 
 // The page shell is cached separately from the feeds. Bump this when the
 // shell or the episode filter changes, or a deploy keeps serving the previous HTML.
-const PODCAST_PAGE_CACHE_KEY = '/podcast?shell=interviews&v=ga4';
+const PODCAST_PAGE_CACHE_KEY = '/podcast?shell=interviews&v=thumbs202612c';
+
+// Regenerated 16:9 covers. Spotify squares live beside these files and are
+// not used on the site grid.
+const LOCAL_EPISODE_THUMBS = new Set([
+  '231', '230', '229', '227', '225', '224', '223', '222', '221', '220',
+  '219', '218', '217', '216', '215', '214', '213', '212', '209', '201',
+  '200', '199', '198', '197', '195', '194', '192', '190', '186', '183',
+  '182', '181', '180', '174', '173', '171', '161', '160', '159', '158',
+  '155', '154', '151', '149', '148', '142', '141', '140', '135', '121',
+  '117', '115', '110', '109', '108', '107', '106', '105', '103', '99',
+  '98', '97', '90', '88', '87', '79', '78', '77', '74', '73',
+  '71', '70', '58', '56', '55', '53', '50', '49', '47', '46',
+  '45', '44', '39', '37', '34', '29', '27', '20', '19', '18',
+  '17', '16', '15', '14', '13', '12', '11', '10', '9', '8',
+  '7', '6', '5', '4', '3', '2', '1',
+]);
+
+function episodeNumber(title) {
+  const match = String(title || '').match(/#(\d+)\b/);
+  return match ? match[1] : '';
+}
+
+function localEpisodeThumb(episode) {
+  const num = episodeNumber(episode && episode.title);
+  if (!num || !LOCAL_EPISODE_THUMBS.has(num)) return '';
+  return `/assets/img/episodes/thumbs-2026-12/ep-${num}-youtube.jpg`;
+}
 
 async function renderPodcast(request) {
   const cache = podcastCache();
@@ -1433,7 +1462,7 @@ function parsePodcastRss(xml) {
       guid: extractXml(item, 'guid'),
       publishedMs: Number.isNaN(publishedMs) ? 0 : publishedMs,
       dateLabel: formatPublished(pubDate),
-      description: shortDescription(description),
+      description: shortDescription(description, title),
       searchText: interviewSearchText(description),
       artwork: attrValue(item, 'itunes:image', 'href') || artwork,
       link: safeHttps(extractXml(item, 'link')),
@@ -1481,7 +1510,7 @@ function parseSpotifyCreators(html) {
       uuid: episode.podcastEpisodeUuid || '',
       spotifyUrl: safeHttps(episode.spotifyUrl || ''),
       artwork: safeHttps(episode.episodeImage || ''),
-      description: shortDescription(raw),
+      description: shortDescription(raw, episode.title || ''),
       searchText: interviewSearchText(raw),
       publishedMs: Date.parse(episode.publishOn) || 0,
     };
@@ -1836,14 +1865,52 @@ function interviewSearchText(html) {
   return plainText(html).slice(0, 2500);
 }
 
-function shortDescription(html) {
+function guestNameFromTitle(title) {
+  const text = plainText(title).replace(/^#\d+\s*/, '').trim();
+  const pipe = text.match(/\|\s*(.+)$/);
+  if (pipe) return pipe[1].trim();
+  const withGuest = text.match(/\bwith\s+(.+)$/i);
+  if (withGuest) return withGuest[1].trim();
+  return '';
+}
+
+function shortDescription(html, title) {
   let text = plainText(html);
-  const cut = text.search(/\b(?:work with naeem|subscribe \+|about naeem|connect with naeem|i would really appreciate|interested in sponsoring)\b|\*{5,}/i);
+  text = text
+    .replace(/\bFREE RESOURCES\b[\s\S]*$/i, ' ')
+    .replace(/\bBrought to you by\b[\s\S]*$/i, ' ')
+    .replace(/\bGet (?:our|my) BEST\b[\s\S]*$/i, ' ')
+    .replace(/\bConnect with [^:]{1,60}:\s*/gi, ' ')
+    .replace(/\bBook call(?: to apply)?(?: to| for)?\b[\s\S]*$/i, ' ')
+    .replace(/\bGet free access\b[\s\S]*$/i, ' ')
+    .replace(/\bStart your day right with AG1\b[\s\S]*$/i, ' ')
+    .replace(/\bWelcome to Peak Humans with Naeem Mahmood\b[\s\S]*$/i, ' ')
+    .replace(/\bGet a free WHOOP\b[\s\S]*?:\s*/i, ' ')
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/\bwww\.\S+/gi, ' ')
+    .replace(/\b[\w.-]+\.(?:com|net|org|io)(?:\/\S*)?/gi, ' ')
+    .replace(/[-–—]{3,}/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const cut = text.search(/\b(?:work with naeem|subscribe \+|about naeem|connect with naeem|i would really appreciate|interested in sponsoring|book call to apply|join the peak humans community|to get more exclusive|apply for the next|apply to join the peak|free gift|want to take your life to the next level)\b|\*{5,}/i);
   if (cut > 40) text = text.slice(0, cut).trim();
-  if (text.length > 280) {
-    const slice = text.slice(0, 277);
+  else if (cut === 0) text = '';
+  if (!text) {
+    const guest = guestNameFromTitle(title);
+    text = guest ? `A conversation with ${guest}.` : '';
+  }
+  text = text
+    .replace(/\(\s*How to[\s\S]*$/i, ' ')
+    .replace(/\b(?:at|on)\s+(?=[.…]|$)/gi, ' ')
+    .replace(/\b(?:He|She|They) (?:has|have) a website\b[^.]*\./gi, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/\s+\.$/, '.')
+    .trim();
+  if (text.length > 210) {
+    const slice = text.slice(0, 207);
     const last = slice.lastIndexOf(' ');
-    text = (last > 180 ? slice.slice(0, last) : slice).trim() + '…';
+    text = (last > 140 ? slice.slice(0, last) : slice).trim() + '…';
   }
   return text;
 }
@@ -1949,9 +2016,27 @@ ${GA4_HEAD_SNIPPET}<!-- Meta Pixel Code -->
   .episode-card__audio {
     display: inline-block;
     margin-top: 0.75rem;
-    color: var(--color-accent);
+    color: #ffffff;
     font-weight: 600;
     text-decoration: none;
+  }
+  .video-grid .video-embed {
+    background: #000;
+    border: 1px solid #2a2a2a;
+    box-shadow: none;
+  }
+  .video-grid .video-embed__play {
+    top: auto;
+    left: auto;
+    right: 12px;
+    bottom: 12px;
+    transform: none;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #ffffff;
+    background: #ffffff;
+    color: #111111;
+    font-size: 0.82rem;
   }
   .video-embed__thumb img,
   .episode-card__art img {
@@ -1959,7 +2044,8 @@ ${GA4_HEAD_SNIPPET}<!-- Meta Pixel Code -->
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    background: #000;
   }
   .episode-card__art { display: block; }
 </style>
@@ -2099,9 +2185,10 @@ function episodeCard(episode) {
 function youtubeEmbed(episode) {
   const id = episode.youtubeId;
   const title = escapeHtml(episode.title);
+  const thumb = localEpisodeThumb(episode) || youtubeThumb(id);
   return `<div class="video-embed" data-yt-id="${id}" data-yt-title="${title}">
             <button class="video-embed__thumb" type="button" aria-label="Play ${title}">
-              <img src="${youtubeThumb(id)}" alt="" loading="lazy">
+              <img src="${escapeHtml(thumb)}" alt="" loading="lazy">
               <span class="video-embed__play">&#9658;</span>
             </button>
           </div>`;
@@ -2109,8 +2196,9 @@ function youtubeEmbed(episode) {
 
 function audioArt(episode) {
   const title = escapeHtml(episode.title);
-  const image = episode.artwork
-    ? `<img src="${escapeHtml(episode.artwork)}" alt="" loading="lazy">`
+  const artwork = localEpisodeThumb(episode) || episode.artwork;
+  const image = artwork
+    ? `<img src="${escapeHtml(artwork)}" alt="" loading="lazy">`
     : '';
   if (episode.audioUrl) {
     return `<a class="video-embed episode-card__art" href="${escapeHtml(episode.audioUrl)}" target="_blank" rel="noopener" aria-label="Listen to ${title}">

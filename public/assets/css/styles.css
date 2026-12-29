@@ -415,7 +415,30 @@ section { padding: 5rem 0; }
 @media (min-width: 800px) {
   .video-grid--roomy { grid-template-columns: repeat(2, 1fr); }
 }
-.video-embed-card .video-embed { margin-top: 0; }
+.video-embed-card .video-embed {
+  margin-top: 0;
+  background: #000;
+  border: 1px solid #2a2a2a;
+  box-shadow: none;
+}
+.video-grid .video-embed__play {
+  top: auto;
+  left: auto;
+  right: 12px;
+  bottom: 12px;
+  transform: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: #111111;
+  font-size: 0.82rem;
+}
+.video-grid .video-embed__thumb img,
+.video-grid .episode-card__art img {
+  object-fit: contain;
+  background: #000;
+}
 .video-embed-card__title {
   margin: 0.9rem 0 0;
   font-size: 0.95rem;
@@ -668,6 +691,12 @@ section { padding: 5rem 0; }
   height: 220px;
   object-fit: cover;
   display: block;
+}
+.post-card--episode .post-card__thumb img {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #000;
 }
 .post-card h3 {
   margin-bottom: 0.5rem;
@@ -1712,8 +1741,11 @@ section { padding: 5rem 0; }
 #coaching { scroll-margin-top: 5.5rem; }
 #sales-kickoff-speaker { scroll-margin-top: 7.5rem; }
 
-main a:not(.btn):not(.home-more):not(.post-card__link):not(.video-embed):not(.episode-card__art) {
+main a:not(.btn):not(.home-more):not(.post-card__link):not(.video-embed):not(.episode-card__art):not(.episode-card__audio) {
   color: var(--color-accent);
+}
+main a.episode-card__audio {
+  color: #ffffff;
 }
 
 .home-about__grid {
