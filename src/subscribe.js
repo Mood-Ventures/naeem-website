@@ -11,6 +11,8 @@ const SEQUENCE_NAME = 'Peak Humans Daily Protocol';
 const WELCOME_SUBJECT = 'Your Peak Humans Daily Protocol';
 const PDF_PATH = '/gifts/peak-humans-daily-protocol.pdf';
 const UNDERSTANDING_WOMEN_PDF = '/assets/gifts/understanding-women-peak-humans.pdf';
+const THINKING_TOOLS_PDF = '/assets/gifts/7-thinking-tools-peak-humans.pdf';
+const SITE_ORIGIN = 'https://naeemmood.com';
 const PDF_URL = 'https://naeemmood.com' + PDF_PATH;
 const POPUP_SCRIPT = '<script src="/assets/js/gift-popup.js" defer></script>';
 const SEND_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -70,10 +72,21 @@ export async function handleSubscribe(request, env) {
     return json({ error: 'Signup is temporarily unavailable.' }, 503);
   }
 
-  const understandingWomen = isUnderstandingWomenGift(payload.gift, source);
+  const thinkingTools = isThinkingToolsGift(payload.gift, source);
+  const understandingWomen = !thinkingTools && isUnderstandingWomenGift(payload.gift, source);
+  const dailyProtocol = !thinkingTools && !understandingWomen && isDailyProtocolGift(source);
 
   try {
-    if (understandingWomen) {
+    if (thinkingTools) {
+      await subscribeToBeehiiv(env, {
+        email,
+        firstName,
+        source,
+        campaign: 'thinking-tools',
+        tags: ['thinking tools', 'source thinking tools'],
+        customFields: [{ name: 'Signup Source', value: 'thinking tools' }],
+      });
+    } else if (understandingWomen) {
       await subscribeToBeehiiv(env, {
         email,
         firstName,
@@ -99,8 +112,85 @@ export async function handleSubscribe(request, env) {
   }
 
   const origin = new URL(request.url).origin;
-  const pdf = understandingWomen ? UNDERSTANDING_WOMEN_PDF : PDF_PATH;
+  const pdf = thinkingTools ? THINKING_TOOLS_PDF : understandingWomen ? UNDERSTANDING_WOMEN_PDF : PDF_PATH;
+  const giftKind = thinkingTools ? 'thinking-tools' : understandingWomen ? 'understanding-women' : dailyProtocol ? 'daily-protocol' : '';
+  if (giftKind && env.RESEND_API_KEY) {
+    try {
+      await sendGiftEmail(env, { email, firstName, giftKind });
+    } catch (err) {
+      console.error('Resend gift email failed', err);
+    }
+  }
   return json({ ok: true, downloadUrl: origin + pdf });
+}
+
+function isThinkingToolsGift(gift, source) {
+  const requested = String(gift || '').trim().toLowerCase();
+  const path = String(source || '').replace(/\/+$/, '');
+  return requested === 'thinking-tools'
+    || path === '/thinking-tools'
+    || path === '/thinking-tools.html';
+}
+
+function isDailyProtocolGift(source) {
+  const path = String(source || '').replace(/\/+$/, '');
+  return path === '/gift' || path === '/gift.html';
+}
+
+function giftEmail(giftKind, firstName) {
+  const gifts = {
+    'daily-protocol': {
+      subject: 'Your Peak Humans Daily Protocol',
+      line: 'Here is your Peak Humans Daily Protocol.',
+      url: SITE_ORIGIN + PDF_PATH,
+    },
+    'understanding-women': {
+      subject: 'Your guide: Understanding Women',
+      line: 'Here is your guide, Understanding Women.',
+      url: SITE_ORIGIN + UNDERSTANDING_WOMEN_PDF,
+    },
+    'thinking-tools': {
+      subject: 'Your guide: 7 Thinking Tools for Peak Performers',
+      line: 'Here is your guide, 7 Thinking Tools for Peak Performers.',
+      url: SITE_ORIGIN + THINKING_TOOLS_PDF,
+    },
+  };
+  const gift = gifts[giftKind];
+  const greeting = firstName ? `Hi ${firstName},` : 'Hi,';
+  const text = `${greeting}\n\n${gift.line}\n\nDownload it here:\n${gift.url}\n\nNaeem\n`;
+  const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#ffffff;color:#000000;font-family:Georgia,serif;font-size:16px;line-height:1.5;"><p>${escapeHtml(greeting)}</p><p>${escapeHtml(gift.line)}</p><p><a href="${gift.url}" style="color:#000000;">Download it here</a></p><p>Naeem</p></body></html>`;
+  return { subject: gift.subject, text, html };
+}
+
+async function sendGiftEmail(env, { email, firstName, giftKind }) {
+  const message = giftEmail(giftKind, firstName);
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: 'Naeem <n@naeemmood.com>',
+      to: [email],
+      reply_to: 'n@naeemmood.com',
+      subject: message.subject,
+      html: message.html,
+      text: message.text,
+    }),
+  });
+  if (!res.ok) {
+    const detail = await res.text();
+    throw new Error(`Resend HTTP ${res.status} ${detail.slice(0, 300)}`);
+  }
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 }
 
 function isUnderstandingWomenGift(gift, source) {
