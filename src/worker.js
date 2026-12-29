@@ -5,7 +5,7 @@
 // when the last successful run is stale. Every other request falls through
 // to static assets.
 // POST /api/subscribe and the gift pop-up live in ./subscribe.js.
-// POST /api/lead stores Peak Wheel submissions in D1.
+// POST /api/lead stores Peak Wheel submissions in D1 and sends them to Beehiiv.
 
 import { handleSubscribe, injectGiftPopup } from './subscribe.js';
 import { handleLead } from './lead.js';
@@ -180,6 +180,7 @@ function requireAuth(request, env) {
 // ---- Post creation ----
 
 async function handleCreatePost(request, env) {
+  await ensureSchema(env);
   const form = await request.formData();
   const title = (form.get('title') || '').toString().trim();
   const bodyHtml = normalizePostHtml((form.get('body_html') || '').toString().trim());
@@ -189,10 +190,11 @@ async function handleCreatePost(request, env) {
   }
 
   const slug = await uniqueSlug(env, slugify(title));
+  const cta = normalizePostCta(form.get('cta'), title, slug);
 
   await env.BLOG_DB.prepare(
-    'INSERT INTO posts (slug, title, body_html) VALUES (?, ?, ?)'
-  ).bind(slug, title, bodyHtml).run();
+    'INSERT INTO posts (slug, title, body_html, cta) VALUES (?, ?, ?, ?)'
+  ).bind(slug, title, bodyHtml, cta).run();
 
   return new Response(null, { status: 302, headers: { Location: `/blog/${slug}` } });
 }
@@ -697,7 +699,7 @@ function nativePostCard(post) {
 async function renderPost(env, slug) {
   await ensureSchema(env);
   const post = await env.BLOG_DB
-    .prepare('SELECT title, body_html, published_at, source_url FROM posts WHERE slug = ?')
+    .prepare('SELECT title, body_html, published_at, source_url, cta FROM posts WHERE slug = ?')
     .bind(slug)
     .first();
 
@@ -711,10 +713,11 @@ async function renderPost(env, slug) {
   const source = post.source_url
     ? `<a class="post-back" href="${escapeHtml(post.source_url)}" target="_blank" rel="noopener">Originally published on Substack</a>`
     : '';
+  const cta = normalizePostCta(post.cta, post.title, slug);
   const body = `
-    <article class="post-article">
+    <article class="post-article" data-post-cta="${cta}">
       <p class="post-meta">${escapeHtml(formatDate(post.published_at))}</p>
-      <div class="post-body">${normalizePostHtml(post.body_html || '')}</div>
+      <div class="post-body">${stripMastermindCtas(normalizePostHtml(post.body_html || ''))}${postEndHtml(cta)}</div>
       ${source}
       <a class="post-back" href="/blog">&larr; Back to the blog</a>
     </article>
@@ -737,6 +740,13 @@ function renderAdminForm(error) {
       <p class="admin-hint">Paste your newsletter directly into the box above. Formatting like bold, links, and paragraphs will carry over. Links in the post open in a new tab.</p>
       <input type="hidden" id="body_html" name="body_html">
 
+      <label for="cta">End of post CTA</label>
+      <select id="cta" name="cta">
+        <option value="coaching">Coaching: Book a Discovery Call</option>
+        <option value="speaking">Speaking: Book Naeem to Speak</option>
+      </select>
+      <p class="admin-hint">Leave coaching selected unless the post is about sales, influence, rapport, closing, speaking, or team performance.</p>
+
       <div class="cta-row">
         <button type="submit" class="btn btn--primary">Publish</button>
       </div>
@@ -758,6 +768,14 @@ async function ensureSchema(env) {
   if (!names.has('source_url')) {
     try {
       await env.BLOG_DB.prepare('ALTER TABLE posts ADD COLUMN source_url TEXT').run();
+    } catch (err) {
+      const message = String(err && err.message ? err.message : err);
+      if (!/duplicate column/i.test(message)) throw err;
+    }
+  }
+  if (!names.has('cta')) {
+    try {
+      await env.BLOG_DB.prepare('ALTER TABLE posts ADD COLUMN cta TEXT').run();
     } catch (err) {
       const message = String(err && err.message ? err.message : err);
       if (!/duplicate column/i.test(message)) throw err;
@@ -1027,8 +1045,66 @@ ${options.canonical && /^https?:\/\//i.test(options.canonical) ? `<link rel="can
 </footer>
 
 <script src="/assets/js/main.js"></script>
+<script src="/assets/js/post-end.js"></script>
 </body>
 </html>`;
+}
+
+const SPEAKING_POST_SLUGS = new Set([
+  'the-first-thing-i-do-before-i-speak',
+  'the-deal-he-kept-losing',
+  'what-tony-robbins-does-before-he',
+  'what-a-great-sales-trainer-teaches',
+  'want-more-people-to-listen-to-you',
+]);
+
+function normalizePostCta(value, title, slug) {
+  const raw = String(value || '').trim().toLowerCase();
+  if (raw === 'speaking' || raw === 'coaching') return raw;
+  if (SPEAKING_POST_SLUGS.has(String(slug || ''))) return 'speaking';
+  const hay = `${title || ''} ${slug || ''}`.toLowerCase();
+  if (/\b(sales|rapport|influence|closing|speak|speaking|keynote)\b/.test(hay)) return 'speaking';
+  return 'coaching';
+}
+
+function stripMastermindCtas(html) {
+  return String(html || '').replace(/<p\b[^>]*>[\s\S]*?<\/p>/gi, (paragraph) => {
+    if (/href=["'][^"']*\/mastermind\/?["']/i.test(paragraph) && /mastermind/i.test(paragraph)) {
+      return '';
+    }
+    return paragraph;
+  });
+}
+
+function postEndHtml(cta) {
+  const speaking = cta === 'speaking';
+  const lead = speaking
+    ? 'If you want this for your sales team or your next event, bring Naeem in to speak.'
+    : 'If you want this work with a coach, start with a discovery call for founders and CEOs.';
+  const href = speaking ? '/speaking' : 'https://tidycal.com/peakhumans/peakhuman-protocol-30';
+  const label = speaking ? 'Book Naeem to Speak' : 'Book a Discovery Call';
+  const rel = speaking ? 'noopener' : 'noopener noreferrer';
+  return `
+<aside class="post-end-cta">
+  <p>${lead}</p>
+  <a class="btn btn--solid" href="${href}" target="_blank" rel="${rel}">${label}</a>
+</aside>
+<section class="post-signup" id="daily-protocol" aria-labelledby="post-signup-title">
+  <p class="post-signup__eyebrow">Free gift</p>
+  <h2 id="post-signup-title">The Peak Humans Daily Protocol</h2>
+  <p>A simple daily system for energy, focus, and presence.</p>
+  <form class="post-signup__form" novalidate>
+    <label for="ps-email">Email<input id="ps-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></label>
+    <button type="submit">Send me the protocol</button>
+    <p class="post-signup__error" role="alert" aria-live="polite"></p>
+    <p class="post-signup__note">No spam. Unsubscribe any time.</p>
+  </form>
+  <div class="post-signup__thanks" hidden>
+    <p>Your protocol is ready. A copy is also on its way to your inbox.</p>
+    <a class="btn btn--primary" href="/gifts/peak-humans-daily-protocol.pdf" target="_blank" rel="noopener">Download the PDF</a>
+  </div>
+  <noscript><p><a href="/gift" target="_blank" rel="noopener">Get the free Daily Protocol</a></p></noscript>
+</section>`;
 }
 
 export { normalizePostHtml, isGuestInterview, guestInterviewDecision, interviewSearchText };
