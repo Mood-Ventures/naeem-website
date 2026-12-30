@@ -76,12 +76,22 @@ export async function handleSubscribe(request, env) {
     return json({ error: 'Signup is temporarily unavailable.' }, 503);
   }
 
-  const thinkingTools = isThinkingToolsGift(payload.gift, source);
-  const understandingWomen = !thinkingTools && isUnderstandingWomenGift(payload.gift, source);
-  const dailyProtocol = !thinkingTools && !understandingWomen && isDailyProtocolGift(source);
+  const profile = isProfileGift(payload.gift, source);
+  const thinkingTools = !profile && isThinkingToolsGift(payload.gift, source);
+  const understandingWomen = !profile && !thinkingTools && isUnderstandingWomenGift(payload.gift, source);
+  const dailyProtocol = !profile && !thinkingTools && !understandingWomen && isDailyProtocolGift(source);
 
   try {
-    if (thinkingTools) {
+    if (profile) {
+      await subscribeToBeehiiv(env, {
+        email,
+        firstName,
+        source,
+        campaign: 'peak-humans-profile',
+        tags: ['peak humans profile', 'source peak humans profile'],
+        customFields: [{ name: 'Signup Source', value: 'peak humans profile' }],
+      });
+    } else if (thinkingTools) {
       await subscribeToBeehiiv(env, {
         email,
         firstName,
@@ -117,7 +127,7 @@ export async function handleSubscribe(request, env) {
 
   const origin = new URL(request.url).origin;
   const pdf = thinkingTools ? THINKING_TOOLS_PDF : understandingWomen ? UNDERSTANDING_WOMEN_PDF : PDF_PATH;
-  const giftKind = thinkingTools ? 'thinking-tools' : understandingWomen ? 'understanding-women' : dailyProtocol ? 'daily-protocol' : '';
+  const giftKind = profile ? '' : thinkingTools ? 'thinking-tools' : understandingWomen ? 'understanding-women' : dailyProtocol ? 'daily-protocol' : '';
   const emailEnabled = Boolean(env.RESEND_API_KEY);
   if (giftKind && emailEnabled) {
     try {
@@ -127,6 +137,14 @@ export async function handleSubscribe(request, env) {
     }
   }
   return json({ ok: true, downloadUrl: origin + pdf, emailEnabled });
+}
+
+function isProfileGift(gift, source) {
+  const requested = String(gift || '').trim().toLowerCase();
+  const path = String(source || '').replace(/\/+$/, '');
+  return requested === 'peak-humans-profile'
+    || path === '/profile'
+    || path === '/profile.html';
 }
 
 function isThinkingToolsGift(gift, source) {
