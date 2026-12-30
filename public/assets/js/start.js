@@ -239,12 +239,12 @@
       var p = point(index, radius * (score / 10), cx, cy);
       return p[0].toFixed(1) + ',' + p[1].toFixed(1);
     }).join(' ');
-    parts.push('<polygon points="' + shape + '" fill="rgba(0,240,255,0.30)" stroke="#00f0ff" stroke-width="2.5" stroke-linejoin="round"></polygon>');
+    parts.push('<polygon points="' + shape + '" fill="rgba(255,255,255,0.16)" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"></polygon>');
     AREAS.forEach(function (area, index) {
       var score = Math.max(1, Math.min(10, Number(ratings[area.id]) || 1));
       var p = point(index, radius * (score / 10), cx, cy);
       var label = point(index, radius + 28, cx, cy);
-      parts.push('<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" fill="#00f0ff"></circle>');
+      parts.push('<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" fill="#ffffff"></circle>');
       parts.push('<text x="' + label[0].toFixed(1) + '" y="' + (label[1] + 5).toFixed(1) + '" text-anchor="middle" fill="#f5f5f5" font-size="15" font-family="Inter, sans-serif" font-weight="700">' + (index + 1) + '</text>');
     });
     parts.push('</svg>');
