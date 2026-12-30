@@ -57,6 +57,37 @@
     'Family & Friends': "This week, call one person you've been meaning to reach. No agenda. Just connection."
   };
 
+  var FOCUS_KEYS = {
+    'Work, Career & Mission': 'work',
+    'Money & Finances': 'money',
+    'Health & Energy': 'health',
+    'Love & Relationship': 'love',
+    'Family & Friends': 'family',
+    'Personal Growth': 'growth',
+    'Fun & Adventure': 'fun'
+  };
+  var BEST_KEYS = {
+    "I'd see the results, the numbers, the outcomes, the proof": 'results',
+    "I'd feel it, energy, peace, confidence in my body": 'feel',
+    "I'd have the freedom, my time would finally be mine": 'freedom',
+    "My people would notice, and they'd say something": 'notice',
+    "The fear would be gone, I'd stop thinking about it": 'fear'
+  };
+  var NEED_KEYS = {
+    'Certainty, stability, control, knowing what\'s coming': 'certainty',
+    'Variety, newness, adventure, surprise': 'variety',
+    'Significance, being seen, standing out, mattering': 'significance',
+    'Connection, love, closeness, belonging': 'connection',
+    'Growth, becoming more than I was': 'growth',
+    'Contribution, giving beyond myself': 'contribution'
+  };
+  var PATTERN_KEYS = {
+    'I lock in and push harder': 'push',
+    'I pull back and go quiet': 'quiet',
+    'I overthink it, I spin without deciding': 'overthink',
+    'I keep everyone happy and lose myself': 'please'
+  };
+
   var screen = 1;
   var state = {
     ratings: {},
@@ -264,6 +295,23 @@
     document.getElementById('pf-out-move').textContent = MOVES[state.focus] || '';
   }
 
+  function profileAnswers() {
+    return {
+      focus: FOCUS_KEYS[state.focus] || '',
+      best: state.best.map(function (label) { return BEST_KEYS[label] || ''; }),
+      needs: state.needs.map(function (label) { return NEED_KEYS[label] || ''; }),
+      pattern: PATTERN_KEYS[state.pattern] || ''
+    };
+  }
+
+  function revealProfile(emailEnabled) {
+    document.getElementById('pf-form').hidden = true;
+    document.getElementById('pf-results').hidden = false;
+    document.getElementById('pf-book-line').hidden = false;
+    document.getElementById('pf-sent').hidden = !emailEnabled;
+    document.getElementById('pf-back').hidden = true;
+  }
+
   function show(next) {
     screen = next;
     document.querySelectorAll('.pf-screen').forEach(function (node) {
@@ -283,7 +331,13 @@
     if (screen === 9) renderPattern();
     if (screen === 10) renderMirror();
     if (screen === 11) renderCoach();
-    if (screen === 12) renderProfile();
+    if (screen === 12) {
+      renderProfile();
+      document.getElementById('pf-results').hidden = true;
+      document.getElementById('pf-book-line').hidden = true;
+      document.getElementById('pf-sent').hidden = true;
+      document.getElementById('pf-form').hidden = false;
+    }
     window.scrollTo(0, 0);
   }
 
@@ -324,17 +378,20 @@
       body: JSON.stringify({
         email: email,
         source: '/profile',
-        gift: 'peak-humans-profile'
+        gift: 'peak-humans-profile',
+        profile: profileAnswers()
       })
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
         if (!res.ok) throw new Error(data.error || 'Please try again.');
-        document.getElementById('pf-profile').hidden = true;
-        document.getElementById('pf-thanks').hidden = false;
+        revealProfile(Boolean(data.emailEnabled));
       });
     }).catch(function (err) {
       error.textContent = err.message || 'Please try again.';
       button.disabled = false;
+      document.getElementById('pf-results').hidden = true;
+      document.getElementById('pf-book-line').hidden = true;
+      document.getElementById('pf-sent').hidden = true;
     });
   });
 

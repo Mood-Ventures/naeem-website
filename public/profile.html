@@ -98,28 +98,22 @@
   </section>
 
   <section class="pf-screen" data-screen="12" hidden>
-    <div id="pf-profile">
-      <h1>Your Peak Humans Profile</h1>
-      <dl class="pf-blocks">
-        <div><dt>Your Focus</dt><dd id="pf-out-focus"></dd></div>
-        <div><dt>Your Engine</dt><dd id="pf-out-engine"></dd></div>
-        <div><dt>Your Pattern</dt><dd id="pf-out-pattern"></dd></div>
-        <div><dt>At Your Best</dt><dd id="pf-out-best"></dd></div>
-        <div><dt>Your First Move</dt><dd id="pf-out-move"></dd></div>
-      </dl>
-      <form id="pf-form" novalidate>
-        <label class="pf-label" for="pf-email">Where should we send your full profile?</label>
-        <input id="pf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254">
-        <p class="pf-error" id="pf-error" role="alert"></p>
-        <button class="pf-btn" type="submit">Get My Profile</button>
-      </form>
-      <p class="pf-book">Ready to close the gap? Book a free discovery call with Naeem. <a id="pf-book" href="https://tidycal.com/peakhumans/peakhuman-protocol-30" target="_blank" rel="noopener noreferrer">Book My Call</a></p>
-    </div>
-    <div id="pf-thanks" hidden>
-      <h1>Your Peak Humans Profile</h1>
-      <p class="pf-sub">You're in. Your profile is saved.</p>
-      <p class="pf-book">Ready to close the gap? Book a free discovery call with Naeem. <a href="https://tidycal.com/peakhumans/peakhuman-protocol-30" target="_blank" rel="noopener noreferrer">Book My Call</a></p>
-    </div>
+    <h1>Your Peak Humans Profile</h1>
+    <p class="pf-sub" id="pf-sent" hidden>Your profile is on its way to your inbox.</p>
+    <dl class="pf-blocks" id="pf-results" hidden>
+      <div><dt>Your Focus</dt><dd id="pf-out-focus"></dd></div>
+      <div><dt>Your Engine</dt><dd id="pf-out-engine"></dd></div>
+      <div><dt>Your Pattern</dt><dd id="pf-out-pattern"></dd></div>
+      <div><dt>At Your Best</dt><dd id="pf-out-best"></dd></div>
+      <div><dt>Your First Move</dt><dd id="pf-out-move"></dd></div>
+    </dl>
+    <form id="pf-form" novalidate>
+      <label class="pf-prompt" for="pf-email">Where should we send your full profile?</label>
+      <input id="pf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254">
+      <p class="pf-error" id="pf-error" role="alert"></p>
+      <button class="pf-btn" type="submit">Get My Profile</button>
+    </form>
+    <p class="pf-book" id="pf-book-line" hidden>Ready to close the gap? Book a free discovery call with Naeem. <a id="pf-book" href="https://tidycal.com/peakhumans/peakhuman-protocol-30" target="_blank" rel="noopener noreferrer">Book My Call</a></p>
   </section>
 
   <button class="pf-back" type="button" id="pf-back" hidden>Back</button>

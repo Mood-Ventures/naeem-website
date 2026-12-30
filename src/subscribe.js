@@ -129,7 +129,13 @@ export async function handleSubscribe(request, env) {
   const pdf = thinkingTools ? THINKING_TOOLS_PDF : understandingWomen ? UNDERSTANDING_WOMEN_PDF : PDF_PATH;
   const giftKind = profile ? '' : thinkingTools ? 'thinking-tools' : understandingWomen ? 'understanding-women' : dailyProtocol ? 'daily-protocol' : '';
   const emailEnabled = Boolean(env.RESEND_API_KEY);
-  if (giftKind && emailEnabled) {
+  if (profile && emailEnabled) {
+    try {
+      await sendProfileEmail(env, { email, firstName, answers: payload.profile });
+    } catch (err) {
+      console.error('Resend profile email failed', err);
+    }
+  } else if (giftKind && emailEnabled) {
     try {
       await sendGiftEmail(env, { email, firstName, giftKind });
     } catch (err) {
@@ -187,6 +193,118 @@ function giftEmail(giftKind, firstName) {
 
 async function sendGiftEmail(env, { email, firstName, giftKind }) {
   const message = giftEmail(giftKind, firstName);
+  await sendResendEmail(env, { email, message });
+}
+
+const PROFILE_BOOK_URL = 'https://tidycal.com/peakhumans/peakhuman-protocol-30';
+const PROFILE_FOCUS = {
+  work: 'Work, Career & Mission',
+  money: 'Money & Finances',
+  health: 'Health & Energy',
+  love: 'Love & Relationship',
+  family: 'Family & Friends',
+  growth: 'Personal Growth',
+  fun: 'Fun & Adventure',
+};
+const PROFILE_BEST = {
+  results: "I'd see the results, the numbers, the outcomes, the proof",
+  feel: "I'd feel it, energy, peace, confidence in my body",
+  freedom: "I'd have the freedom, my time would finally be mine",
+  notice: "My people would notice, and they'd say something",
+  fear: "The fear would be gone, I'd stop thinking about it",
+};
+const PROFILE_NEEDS = {
+  certainty: 'Certainty',
+  variety: 'Variety',
+  significance: 'Significance',
+  connection: 'Connection',
+  growth: 'Growth',
+  contribution: 'Contribution',
+};
+const PROFILE_PATTERNS = {
+  push: 'I lock in and push harder',
+  quiet: 'I pull back and go quiet',
+  overthink: 'I overthink it, I spin without deciding',
+  please: 'I keep everyone happy and lose myself',
+};
+const PROFILE_MOVES = {
+  work: 'This week, book one conversation with someone one level ahead of you. Ask them one question: what made the biggest difference at your stage?',
+  money: 'Tonight, write down every dollar going out monthly. Not to judge it, to see it. Clarity comes before control.',
+  health: 'Pick one thing, sleep, movement, or food, and change only that one for 14 days. One lever, all the way down.',
+  love: "Tonight, tell the person who matters most one true thing you've been holding back. Start small, but start.",
+  growth: "Block 30 minutes this week for the thing you keep saying you'll learn. Calendar it, or it isn't real.",
+  fun: 'Put one adventure on the calendar in the next 30 days. Booked, not discussed.',
+  family: "This week, call one person you've been meaning to reach. No agenda. Just connection.",
+};
+
+export function buildProfileEmail(answers, firstName) {
+  const profile = readProfileAnswers(answers);
+  if (!profile) return null;
+  const greeting = firstName ? `Hi ${firstName},` : 'Hi,';
+  const blocks = [
+    ['Your Focus', `${profile.focus}. The one that lifts the rest.`],
+    ['Your Engine', `${profile.engine}. What's really pulling you.`],
+    ['Your Pattern', `${profile.pattern}. What happens when it gets hard.`],
+    ['At Your Best', profile.best.join(' ')],
+    ['Your First Move', profile.move],
+  ];
+  const text = [
+    greeting,
+    '',
+    'Here is your Peak Humans Profile.',
+    '',
+    ...blocks.flatMap(([label, value]) => [label, value, '']),
+    'Ready to close the gap? Book a free discovery call with Naeem.',
+    PROFILE_BOOK_URL,
+    '',
+    'Naeem',
+    '',
+  ].join('\n');
+  const htmlBlocks = blocks.map(([label, value]) => (
+    `<p style="margin:0 0 4px;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;">${escapeHtml(label)}</p><p style="margin:0 0 16px;">${escapeHtml(value)}</p>`
+  )).join('');
+  const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#ffffff;color:#000000;font-family:Georgia,serif;font-size:16px;line-height:1.5;"><p>${escapeHtml(greeting)}</p><p>Here is your Peak Humans Profile.</p>${htmlBlocks}<p>Ready to close the gap? Book a free discovery call with Naeem.</p><p><a href="${PROFILE_BOOK_URL}" style="color:#000000;">Book My Call</a></p><p>Naeem</p></body></html>`;
+  return { subject: 'Your Peak Humans Profile', text, html };
+}
+
+function readProfileAnswers(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const focusKey = allowedKey(raw.focus, PROFILE_FOCUS);
+  const patternKey = allowedKey(raw.pattern, PROFILE_PATTERNS);
+  const bestKeys = allowedKeyList(raw.best, PROFILE_BEST, 1, 2);
+  const needKeys = allowedKeyList(raw.needs, PROFILE_NEEDS, 3, 3);
+  if (!focusKey || !patternKey || !bestKeys || !needKeys) return null;
+  return {
+    focus: PROFILE_FOCUS[focusKey],
+    engine: PROFILE_NEEDS[needKeys[0]],
+    pattern: PROFILE_PATTERNS[patternKey],
+    best: bestKeys.map((key) => PROFILE_BEST[key]),
+    move: PROFILE_MOVES[focusKey],
+  };
+}
+
+function allowedKey(value, table) {
+  if (typeof value !== 'string') return '';
+  return Object.prototype.hasOwnProperty.call(table, value) ? value : '';
+}
+
+function allowedKeyList(value, table, min, max) {
+  if (!Array.isArray(value) || value.length < min || value.length > max) return null;
+  const keys = value.map((item) => allowedKey(item, table));
+  if (keys.some((key) => !key) || new Set(keys).size !== keys.length) return null;
+  return keys;
+}
+
+async function sendProfileEmail(env, { email, firstName, answers }) {
+  const message = buildProfileEmail(answers, firstName);
+  if (!message) {
+    console.error('Profile email skipped because the answers were not on the allowed list');
+    return;
+  }
+  await sendResendEmail(env, { email, message });
+}
+
+async function sendResendEmail(env, { email, message }) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
