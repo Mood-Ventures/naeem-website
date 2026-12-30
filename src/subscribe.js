@@ -129,9 +129,10 @@ export async function handleSubscribe(request, env) {
   const pdf = thinkingTools ? THINKING_TOOLS_PDF : understandingWomen ? UNDERSTANDING_WOMEN_PDF : PDF_PATH;
   const giftKind = profile ? '' : thinkingTools ? 'thinking-tools' : understandingWomen ? 'understanding-women' : dailyProtocol ? 'daily-protocol' : '';
   const emailEnabled = Boolean(env.RESEND_API_KEY);
+  let profileEmailSent = false;
   if (profile && emailEnabled) {
     try {
-      await sendProfileEmail(env, { email, firstName, answers: payload.profile });
+      profileEmailSent = await sendProfileEmail(env, { email, firstName, answers: payload.profile });
     } catch (err) {
       console.error('Resend profile email failed', err);
     }
@@ -142,7 +143,7 @@ export async function handleSubscribe(request, env) {
       console.error('Resend gift email failed', err);
     }
   }
-  return json({ ok: true, downloadUrl: origin + pdf, emailEnabled });
+  return json({ ok: true, downloadUrl: origin + pdf, emailEnabled: profile ? profileEmailSent : emailEnabled });
 }
 
 function isProfileGift(gift, source) {
@@ -207,11 +208,11 @@ const PROFILE_FOCUS = {
   fun: 'Fun & Adventure',
 };
 const PROFILE_BEST = {
-  results: "I'd see the results, the numbers, the outcomes, the proof",
-  feel: "I'd feel it, energy, peace, confidence in my body",
-  freedom: "I'd have the freedom, my time would finally be mine",
-  notice: "My people would notice, and they'd say something",
-  fear: "The fear would be gone, I'd stop thinking about it",
+  results: "I'd see the results: the numbers, the outcomes, the proof.",
+  feel: "I'd feel it: energy, peace, confidence in my body.",
+  freedom: "I'd have the freedom. My time would finally be mine.",
+  notice: "My people would notice, and they'd say something.",
+  fear: "The fear would be gone. I'd stop thinking about it.",
 };
 const PROFILE_NEEDS = {
   certainty: 'Certainty',
@@ -224,13 +225,13 @@ const PROFILE_NEEDS = {
 const PROFILE_PATTERNS = {
   push: 'I lock in and push harder',
   quiet: 'I pull back and go quiet',
-  overthink: 'I overthink it, I spin without deciding',
+  overthink: 'I overthink it. I spin without deciding.',
   please: 'I keep everyone happy and lose myself',
 };
 const PROFILE_MOVES = {
   work: 'This week, book one conversation with someone one level ahead of you. Ask them one question: what made the biggest difference at your stage?',
-  money: 'Tonight, write down every dollar going out monthly. Not to judge it, to see it. Clarity comes before control.',
-  health: 'Pick one thing, sleep, movement, or food, and change only that one for 14 days. One lever, all the way down.',
+  money: 'Tonight, write down every dollar going out monthly. Not to judge it. To see it. Clarity comes before control.',
+  health: 'Pick one thing: sleep, movement, or food. Change only that one for 14 days. One lever, all the way down.',
   love: "Tonight, tell the person who matters most one true thing you've been holding back. Start small, but start.",
   growth: "Block 30 minutes this week for the thing you keep saying you'll learn. Calendar it, or it isn't real.",
   fun: 'Put one adventure on the calendar in the next 30 days. Booked, not discussed.',
@@ -244,8 +245,8 @@ export function buildProfileEmail(answers, firstName) {
   const blocks = [
     ['Your Focus', `${profile.focus}. The one that lifts the rest.`],
     ['Your Engine', `${profile.engine}. What's really pulling you.`],
-    ['Your Pattern', `${profile.pattern}. What happens when it gets hard.`],
-    ['At Your Best', profile.best.join(' ')],
+    ['Your Pattern', `${sentence(profile.pattern)} What happens when it gets hard.`],
+    ['At Your Best', profile.best.map(sentence).join('\n')],
     ['Your First Move', profile.move],
   ];
   const text = [
@@ -261,7 +262,7 @@ export function buildProfileEmail(answers, firstName) {
     '',
   ].join('\n');
   const htmlBlocks = blocks.map(([label, value]) => (
-    `<p style="margin:0 0 4px;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;">${escapeHtml(label)}</p><p style="margin:0 0 16px;">${escapeHtml(value)}</p>`
+    `<p style="margin:0 0 4px;font-size:13px;letter-spacing:0.08em;text-transform:uppercase;">${escapeHtml(label)}</p><p style="margin:0 0 16px;">${htmlLines(value)}</p>`
   )).join('');
   const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#ffffff;color:#000000;font-family:Georgia,serif;font-size:16px;line-height:1.5;"><p>${escapeHtml(greeting)}</p><p>Here is your Peak Humans Profile.</p>${htmlBlocks}<p>Ready to close the gap? Book a free discovery call with Naeem.</p><p><a href="${PROFILE_BOOK_URL}" style="color:#000000;">Book My Call</a></p><p>Naeem</p></body></html>`;
   return { subject: 'Your Peak Humans Profile', text, html };
@@ -295,13 +296,22 @@ function allowedKeyList(value, table, min, max) {
   return keys;
 }
 
+function sentence(value) {
+  return String(value || '').replace(/\.+$/, '') + '.';
+}
+
+function htmlLines(value) {
+  return String(value || '').split('\n').map(escapeHtml).join('<br>');
+}
+
 async function sendProfileEmail(env, { email, firstName, answers }) {
   const message = buildProfileEmail(answers, firstName);
   if (!message) {
     console.error('Profile email skipped because the answers were not on the allowed list');
-    return;
+    return false;
   }
   await sendResendEmail(env, { email, message });
+  return true;
 }
 
 async function sendResendEmail(env, { email, message }) {

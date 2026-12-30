@@ -10,33 +10,33 @@
   ];
   var SCALE = ['Rough', 'Getting by', 'Solid', 'Strong', 'Outstanding'];
   var BEST = [
-    "I'd see the results, the numbers, the outcomes, the proof",
-    "I'd feel it, energy, peace, confidence in my body",
-    "I'd have the freedom, my time would finally be mine",
-    "My people would notice, and they'd say something",
-    "The fear would be gone, I'd stop thinking about it"
+    "I'd see the results: the numbers, the outcomes, the proof.",
+    "I'd feel it: energy, peace, confidence in my body.",
+    "I'd have the freedom. My time would finally be mine.",
+    "My people would notice, and they'd say something.",
+    "The fear would be gone. I'd stop thinking about it."
   ];
   var UNDER = [
-    'Freedom, my time and choices are mine',
-    'Security, no more money or survival pressure',
-    'Peace, the noise and pressure finally stop',
-    'Pride, I can look at what I built and feel it',
-    'Growth, I become the person I know is in there',
-    'Closeness, deeper love with my people',
-    'Purpose, my work actually matters'
+    'Freedom: my time and choices are mine.',
+    'Security: no more money or survival pressure.',
+    'Peace: the noise and pressure finally stop.',
+    'Pride: I can look at what I built and feel it.',
+    'Growth: I become the person I know is in there.',
+    'Closeness: deeper love with my people.',
+    'Purpose: my work actually matters.'
   ];
   var NEEDS = [
-    'Certainty, stability, control, knowing what\'s coming',
-    'Variety, newness, adventure, surprise',
-    'Significance, being seen, standing out, mattering',
-    'Connection, love, closeness, belonging',
-    'Growth, becoming more than I was',
-    'Contribution, giving beyond myself'
+    'Certainty: stability, control, knowing what\'s coming.',
+    'Variety: newness, adventure, surprise.',
+    'Significance: being seen, standing out, mattering.',
+    'Connection: love, closeness, belonging.',
+    'Growth: becoming more than I was.',
+    'Contribution: giving beyond myself.'
   ];
   var PATTERNS = [
     'I lock in and push harder',
     'I pull back and go quiet',
-    'I overthink it, I spin without deciding',
+    'I overthink it. I spin without deciding.',
     'I keep everyone happy and lose myself'
   ];
   var WORKS = ['Not at all', 'A little', 'Somewhat', 'Mostly', 'It works, mostly'];
@@ -44,13 +44,13 @@
   var MIRROR = {
     'I lock in and push harder': "You lock in and push harder. It's gotten you this far, and it works right up until it costs you your energy, your relationships, or your joy. That's not a flaw. It's a strategy that's ready for an upgrade.",
     'I pull back and go quiet': "You pull back under pressure. You protect yourself by going quiet, and the thing you want waits on the other side of the conversation you're not having.",
-    'I overthink it, I spin without deciding': "You overthink. You see every angle, that's a gift, but the decision keeps waiting, and clarity doesn't come from more thinking. It comes from a decision.",
+    'I overthink it. I spin without deciding.': "You overthink. You see every angle. That's a gift, but the decision keeps waiting, and clarity doesn't come from more thinking. It comes from a decision.",
     'I keep everyone happy and lose myself': "You keep everyone happy. It's made you someone people trust, and it's also why your own goals keep moving to the back of the line."
   };
   var MOVES = {
     'Work, Career & Mission': "This week, book one conversation with someone one level ahead of you. Ask them one question: what made the biggest difference at your stage?",
-    'Money & Finances': "Tonight, write down every dollar going out monthly. Not to judge it, to see it. Clarity comes before control.",
-    'Health & Energy': "Pick one thing, sleep, movement, or food, and change only that one for 14 days. One lever, all the way down.",
+    'Money & Finances': "Tonight, write down every dollar going out monthly. Not to judge it. To see it. Clarity comes before control.",
+    'Health & Energy': "Pick one thing: sleep, movement, or food. Change only that one for 14 days. One lever, all the way down.",
     'Love & Relationship': "Tonight, tell the person who matters most one true thing you've been holding back. Start small, but start.",
     'Personal Growth': "Block 30 minutes this week for the thing you keep saying you'll learn. Calendar it, or it isn't real.",
     'Fun & Adventure': "Put one adventure on the calendar in the next 30 days. Booked, not discussed.",
@@ -67,24 +67,24 @@
     'Fun & Adventure': 'fun'
   };
   var BEST_KEYS = {
-    "I'd see the results, the numbers, the outcomes, the proof": 'results',
-    "I'd feel it, energy, peace, confidence in my body": 'feel',
-    "I'd have the freedom, my time would finally be mine": 'freedom',
-    "My people would notice, and they'd say something": 'notice',
-    "The fear would be gone, I'd stop thinking about it": 'fear'
+    "I'd see the results: the numbers, the outcomes, the proof.": 'results',
+    "I'd feel it: energy, peace, confidence in my body.": 'feel',
+    "I'd have the freedom. My time would finally be mine.": 'freedom',
+    "My people would notice, and they'd say something.": 'notice',
+    "The fear would be gone. I'd stop thinking about it.": 'fear'
   };
   var NEED_KEYS = {
-    'Certainty, stability, control, knowing what\'s coming': 'certainty',
-    'Variety, newness, adventure, surprise': 'variety',
-    'Significance, being seen, standing out, mattering': 'significance',
-    'Connection, love, closeness, belonging': 'connection',
-    'Growth, becoming more than I was': 'growth',
-    'Contribution, giving beyond myself': 'contribution'
+    'Certainty: stability, control, knowing what\'s coming.': 'certainty',
+    'Variety: newness, adventure, surprise.': 'variety',
+    'Significance: being seen, standing out, mattering.': 'significance',
+    'Connection: love, closeness, belonging.': 'connection',
+    'Growth: becoming more than I was.': 'growth',
+    'Contribution: giving beyond myself.': 'contribution'
   };
   var PATTERN_KEYS = {
     'I lock in and push harder': 'push',
     'I pull back and go quiet': 'quiet',
-    'I overthink it, I spin without deciding': 'overthink',
+    'I overthink it. I spin without deciding.': 'overthink',
     'I keep everyone happy and lose myself': 'please'
   };
 
@@ -102,7 +102,11 @@
   };
 
   function shortNeed(value) {
-    return String(value || '').split(', ')[0];
+    return String(value || '').split(':')[0].replace(/\.$/, '');
+  }
+
+  function sentence(value) {
+    return String(value || '').replace(/\.+$/, '') + '.';
   }
 
   function renderWheel() {
@@ -290,8 +294,8 @@
   function renderProfile() {
     document.getElementById('pf-out-focus').textContent = state.focus + '. The one that lifts the rest.';
     document.getElementById('pf-out-engine').textContent = shortNeed(state.needs[0]) + ". What's really pulling you.";
-    document.getElementById('pf-out-pattern').textContent = state.pattern + '. What happens when it gets hard.';
-    document.getElementById('pf-out-best').textContent = state.best.join(' ');
+    document.getElementById('pf-out-pattern').textContent = sentence(state.pattern) + ' What happens when it gets hard.';
+    document.getElementById('pf-out-best').textContent = state.best.map(sentence).join('\n');
     document.getElementById('pf-out-move').textContent = MOVES[state.focus] || '';
   }
 
