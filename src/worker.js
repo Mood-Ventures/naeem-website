@@ -653,7 +653,7 @@ const STATIC_POSTS = [
     href: '/what-is-synaptic-pruning',
     title: "What Is Synaptic Pruning? How Your Brain Lets Go of What You Don't Use",
     date: '2026-10-26',
-    excerpt: 'What is synaptic pruning? A plain-language guide to how your brain trims unused connections, what it means for adults, and how to use it to change habits.',
+    excerpt: 'Synaptic pruning is how the brain trims connections it rarely uses. Learn what that means for adults, and why the habits you stop feeding can fade.',
     thumb: 'https://naeemmood.com/assets/img/og-what-is-synaptic-pruning.png',
     alt: "What is synaptic pruning? How your brain lets go of what you don't use.",
   },
