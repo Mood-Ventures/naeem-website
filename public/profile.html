@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Peak Humans Profile | Naeem Mahmood</title>
+<meta name="description" content="What's actually holding your next level?">
+<link rel="canonical" href="https://naeemmood.com/profile">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/profile.css">
+</head>
+<body>
+<main class="pf" id="main">
+  <div class="pf-progress" aria-hidden="true"><span id="pf-bar"></span></div>
+  <p class="pf-step" id="pf-step">1 / 12</p>
+
+  <section class="pf-screen is-active" data-screen="1">
+    <h1>What's actually holding your next level?</h1>
+    <p class="pf-sub">In 5 minutes, get a personal profile of your focus, your drive, and your pattern under pressure, built on the coaching framework Tony Robbins has used with millions.</p>
+    <button class="pf-btn" type="button" data-next>Start. It's free.</button>
+  </section>
+
+  <section class="pf-screen" data-screen="2" hidden>
+    <h1>Your life, at a glance.</h1>
+    <p class="pf-sub">These are the 7 areas of an extraordinary life. You sit in the middle. Every area either feeds you or drains you.</p>
+    <div class="pf-wheel" id="pf-wheel" aria-hidden="true"></div>
+    <button class="pf-btn" type="button" data-next>Continue</button>
+  </section>
+
+  <section class="pf-screen" data-screen="3" hidden>
+    <h1>Where are you right now? No judgment, just honesty.</h1>
+    <p class="pf-sub">Rate each area. The number isn't who you are. It's your starting point.</p>
+    <div class="pf-rates" id="pf-rates"></div>
+    <button class="pf-btn" type="button" data-next id="pf-rate-next" disabled>Continue</button>
+  </section>
+
+  <section class="pf-screen" data-screen="4" hidden>
+    <h1>One area changes everything.</h1>
+    <p class="pf-sub">Don't pick the lowest score. Pick the one where, if it moved, your gut would know it first. The one that lifts all the others.</p>
+    <p class="pf-q">Which area, if it moved this year, would you FEEL first?</p>
+    <div class="pf-choices" id="pf-focus"></div>
+    <button class="pf-btn" type="button" data-next id="pf-focus-next" disabled>That's the one →</button>
+  </section>
+
+  <section class="pf-screen" data-screen="5" hidden>
+    <h1>If this area were a 10 one year from today, how would you know first?</h1>
+    <div class="pf-choices" id="pf-best"></div>
+    <button class="pf-btn" type="button" data-next id="pf-best-next" disabled>Continue</button>
+  </section>
+
+  <section class="pf-screen" data-screen="6" hidden>
+    <h1>Why does this matter NOW?</h1>
+    <p class="pf-sub">One or two sentences. Write it like you'd say it to someone who gets you.</p>
+    <label class="pf-label" for="pf-why">Why does this matter NOW?</label>
+    <textarea id="pf-why" maxlength="300" rows="5" required></textarea>
+    <p class="pf-count" id="pf-why-count">0 / 300</p>
+    <button class="pf-btn" type="button" data-next id="pf-why-next" disabled>Continue</button>
+  </section>
+
+  <section class="pf-screen" data-screen="7" hidden>
+    <h1>What would reaching it really give you?</h1>
+    <div class="pf-choices" id="pf-under"></div>
+  </section>
+
+  <section class="pf-screen" data-screen="8" hidden>
+    <h1>Rank your three strongest pulls.</h1>
+    <p class="pf-sub">These are the six human needs. The top two shape almost every decision you make. You just haven't seen them on paper before.</p>
+    <div class="pf-choices" id="pf-needs"></div>
+    <button class="pf-btn" type="button" data-next id="pf-needs-next" disabled>Continue</button>
+  </section>
+
+  <section class="pf-screen" data-screen="9" hidden>
+    <h1>When things get hard, what do you do?</h1>
+    <div class="pf-choices" id="pf-pattern"></div>
+    <div id="pf-follow" hidden>
+      <p class="pf-q">How's that working for you?</p>
+      <div class="pf-scale" id="pf-works"></div>
+      <p class="pf-sub">Be honest. This is the pattern we'll work with, not against.</p>
+      <button class="pf-btn" type="button" data-next id="pf-pattern-next" disabled>Continue</button>
+    </div>
+  </section>
+
+  <section class="pf-screen" data-screen="10" hidden>
+    <h1>Not a problem. Just a pattern.</h1>
+    <p class="pf-mirror" id="pf-mirror"></p>
+    <p class="pf-quote" id="pf-quote"></p>
+    <button class="pf-btn" type="button" data-next>Continue</button>
+  </section>
+
+  <section class="pf-screen" data-screen="11" hidden>
+    <h1>How should we work with you?</h1>
+    <div class="pf-choices" id="pf-coach"></div>
+  </section>
+
+  <section class="pf-screen" data-screen="12" hidden>
+    <h1>Your Peak Humans Profile</h1>
+    <p class="pf-sub" id="pf-sent" hidden>Your profile is on its way to your inbox.</p>
+    <dl class="pf-blocks" id="pf-results" hidden>
+      <div><dt>Your Focus</dt><dd id="pf-out-focus"></dd></div>
+      <div><dt>Your Engine</dt><dd id="pf-out-engine"></dd></div>
+      <div><dt>Your Pattern</dt><dd id="pf-out-pattern"></dd></div>
+      <div><dt>At Your Best</dt><dd id="pf-out-best"></dd></div>
+      <div><dt>Your First Move</dt><dd id="pf-out-move"></dd></div>
+    </dl>
+    <form id="pf-form" novalidate>
+      <label class="pf-prompt" for="pf-email">Where should we send your full profile?</label>
+      <input id="pf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254">
+      <p class="pf-error" id="pf-error" role="alert"></p>
+      <button class="pf-btn" type="submit">Get My Profile</button>
+    </form>
+    <p class="pf-book" id="pf-book-line" hidden>Ready to close the gap? Book a free discovery call with Naeem. <a id="pf-book" href="https://tidycal.com/peakhumans/peakhuman-protocol-30" target="_blank" rel="noopener noreferrer">Book My Call</a></p>
+  </section>
+
+  <button class="pf-back" type="button" id="pf-back" hidden>Back</button>
+</main>
+<script src="/assets/js/profile.js"></script>
+</body>
+</html>

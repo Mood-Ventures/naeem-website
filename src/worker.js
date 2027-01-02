@@ -38,6 +38,9 @@ const THINKING_TOOLS_PATHS = ['/thinking-tools', '/thinking-tools/', '/thinking-
 // Free Resources hub. Skip the Daily Protocol pop-up so the cards stay visible.
 const FREE_RESOURCES_PATHS = ['/free-resources', '/free-resources/', '/free-resources.html'];
 
+// Unlisted Peak Humans Profile quiz. Skip the Daily Protocol pop-up on this page.
+const PROFILE_PATHS = ['/profile', '/profile/', '/profile.html'];
+
 // Unlisted retreat invitation. Not linked from nav, footer, or sitemap.
 // Kept off robots.txt so the path is not published there. noindex is on the page.
 const RETREAT_PATHS = [
@@ -104,7 +107,7 @@ export default {
     if (url.pathname === '/api/lead') return handleLead(request, env);
     const response = await route(request, env);
     // Quiet landings. Skip the protocol opt-in on the contact card, the retreat invitation, and /start.
-    if (CONNECT_PATHS.includes(url.pathname) || RETREAT_PATHS.includes(url.pathname) || START_PATHS.includes(url.pathname) || UNDERSTANDING_WOMEN_PATHS.includes(url.pathname) || THINKING_TOOLS_PATHS.includes(url.pathname) || FREE_RESOURCES_PATHS.includes(url.pathname)) return response;
+    if (CONNECT_PATHS.includes(url.pathname) || RETREAT_PATHS.includes(url.pathname) || START_PATHS.includes(url.pathname) || UNDERSTANDING_WOMEN_PATHS.includes(url.pathname) || THINKING_TOOLS_PATHS.includes(url.pathname) || FREE_RESOURCES_PATHS.includes(url.pathname) || PROFILE_PATHS.includes(url.pathname)) return response;
     return injectGiftPopup(response);
   },
 
